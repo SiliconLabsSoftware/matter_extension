@@ -367,16 +367,24 @@ extra_files:
   - jenkins_integration/utils.py
   - matter.slce
   - matter.slsdk
+  - matter_app.slsdk
+  - matter_app_internal.slsdk
   - matter_demos.xml
   - matter_docs.xml
+  - matter_internal.slsdk
   - matter_templates.xml
-  - packages/README.md
-  - packages/_shared/base_recipe.py
+  - packages/.prerelease
+  - packages/DEVELOPER_README.md
+  - packages/_shared/recipe_support.py
+  - packages/_shared/release_stream_channel
+  - packages/build_app.sh
   - packages/matter/conanfile.py
   - packages/matter/matter.slce.extra
-  - packages/matter/pkg.slt
   - packages/matter_app/conanfile.py
-  - packages/matter_app/pkg.slt
+  - packages/matter_app_internal/conanfile.py
+  - packages/matter_internal/conanfile.py
+  - packages/packages.yaml
+  - packages/pkgctl.py
   - packages/remotes.json
   - provision.mattpconf
   - renode_integration/README.md
@@ -440,6 +448,7 @@ extra_files:
   - slc/apps/code_size_sensor/thread/include/CHIPProjectConfig.h
   - slc/apps/code_size_sensor/thread/include/SensorManager.h
   - slc/apps/code_size_sensor/thread/matter_thread_soc_code_size_sensor_freertos.slcp
+  - slc/apps/code_size_sensor/thread/pkg.slt
   - slc/apps/code_size_sensor/thread/src/AppTask.cpp
   - slc/apps/code_size_sensor/thread/src/DataModelCallbacks.cpp
   - slc/apps/code_size_sensor/thread/src/SensorManager.cpp
@@ -468,6 +477,7 @@ extra_files:
   - slc/apps/fan_control_app/thread/matter_thread_soc_fan_control_app_series_2_freertos.slcw
   - slc/apps/fan_control_app/thread/matter_thread_soc_fan_control_app_series_2_internal_freertos.slcw
   - slc/apps/fan_control_app/thread/matter_thread_soc_fan_control_app_series_3_freertos.slcw
+  - slc/apps/fan_control_app/thread/pkg.slt
   - slc/apps/fan_control_app/wifi/README.md
   - slc/apps/fan_control_app/wifi/README_WiFi.md
   - slc/apps/fan_control_app/wifi/matter_wifi_917_ncp_fan_control_app_freertos.slcp
@@ -494,6 +504,7 @@ extra_files:
   - slc/apps/lighting_app/thread/trustzone/matter_thread_soc_lighting_app_trustzone_ns_freertos.slcp
   - slc/apps/lighting_app/thread/trustzone/matter_thread_soc_lighting_app_trustzone_s_freertos.slcp
   - slc/apps/lighting_app/thread/trustzone/matter_thread_soc_lighting_app_trustzone_series_2_freertos.slcw
+  - slc/apps/lighting_app/thread/trustzone/pkg.slt
   - slc/apps/lighting_app/wifi/README.md
   - slc/apps/lighting_app/wifi/matter_wifi_soc_lighting_app_freertos.slcp
   - slc/apps/lighting_app/wifi/matter_wifi_soc_lighting_app_freertos.slcw
@@ -595,6 +606,7 @@ extra_files:
   - slc/apps/wake_on_matter/thread/README.md
   - slc/apps/wake_on_matter/thread/matter_thread_soc_wake_on_matter_freertos.slcp
   - slc/apps/wake_on_matter/thread/matter_thread_soc_wake_on_matter_series_2_freertos.slcw
+  - slc/apps/wake_on_matter/thread/pkg.slt
   - slc/apps/window_app/thread/README.md
   - slc/apps/window_app/thread/matter_thread_soc_window_app_freertos.slcp
   - slc/apps/window_app/thread/matter_thread_soc_window_app_series_2_freertos.slcw
@@ -615,6 +627,7 @@ extra_files:
   - slc/apps/zigbee_light/thread/matter_thread_soc_zigbee_light_series_3_freertos.slcw
   - slc/apps/zigbee_light/thread/pkg.slt
   - slc/apps/zigbee_light/thread/target_behaviour.png
+  - slc/build-pkg.sh
   - slc/build.sh
   - slc/component/matter-clusters/matter_access_control.slcc
   - slc/component/matter-clusters/matter_account_login.slcc
