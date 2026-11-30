@@ -1,6 +1,9 @@
 name: Generator Firmware Builder
 
 on:
+  push:
+    branches:
+      - test/add_gfw_lite
   workflow_call:
   workflow_dispatch:
 
