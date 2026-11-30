@@ -53,6 +53,11 @@ jobs:
             project: si917/matter_siwx917_soc_generator_firmware_freertos
             board: brd4343a;wiseconnect3_sdk
             image: si917y_core.rps
+          - family: si917l
+            project: si917/matter_siwx917_soc_generator_firmware_freertos
+            board: brd4338a;wiseconnect3_sdk
+            image: si917l_core.rps
+            with_app: lite_image_for_4mb
 
     steps:
       - name: Checkout
@@ -78,7 +83,7 @@ jobs:
 
       - name: Build ${{ matrix.family }}
         run: |
-          ./slc/build.sh slc/apps/generator_firmware/${{ matrix.project }}.slcw "${{ matrix.board }}"
+          ./slc/build.sh slc/apps/generator_firmware/${{ matrix.project }}.slcw "${{ matrix.board }}" --with_app "${{ matrix.with_app }}"
 
       - name: Collect image
         run: |
@@ -96,7 +101,7 @@ jobs:
 
       - name: Build ${{ matrix.family }} (copy-sources)
         run: |
-          ./slc/build.sh slc/apps/generator_firmware/${{ matrix.project }}.slcw "${{ matrix.board }}" --output_suffix copy-sources --copy-sources
+          ./slc/build.sh slc/apps/generator_firmware/${{ matrix.project }}.slcw "${{ matrix.board }}" --with_app "${{ matrix.with_app }}" --output_suffix copy-sources --copy-sources
 
       - name: Upload image
         uses: actions/upload-artifact@v7
