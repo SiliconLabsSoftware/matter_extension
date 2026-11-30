@@ -229,25 +229,35 @@ Workflow [`.github/workflows/renode-demo-tests.yaml`](../.github/workflows/renod
 
 Jobs run in parallel (`fail-fast: false`), one per app and board: 13 apps × nine boards (117 jobs). Demos expect `renode-demo-full-*` artifacts from the triggering run. The boards are `brd4187c`, `brd4116a`, `brd4407a`, `brd4186c`, `brd4117a`, `brd4118a`, `brd4120a`, `brd4121a`, and `brd1019a`. Each job loads `platforms/boards/silabs/<board>.repl`. ELFs come from `renode-demo-<build-type>-<app>-<platform>` artifacts (tree paths under `out/<board>/…`, downloaded with `actions/download-artifact` and located by board in the workflow). Hub and SoC UART output is streamed to the job log via Renode `test_lib`.
 
-### CI sanity tests (MATTER-7158)
+### CI sanity tests
 
 Workflow [`.github/workflows/renode-sanity-tests.yaml`](../.github/workflows/renode-sanity-tests.yaml) mirrors the Jenkins CI sanity suite for **brd4187c** `lighting_app` using step definitions in `harness/sanity_flows.yaml`. It is called directly by both the source and package-based **Build Dev apps** workflows after `build_lighting_app` completes. Pilot jobs use `continue-on-error: true`. Setup, commissioning, and test failures emit warning annotations and record their actual status in job summaries. Tests are skipped when commissioning does not produce a checkpoint.
 
-1. **commission** – downloads `renode-demo-<build-type>-lighting_app-mg24`, runs `renode_test.py --sanity-commission`, uploads `commissioned.save`.
-2. **sanity** matrix – 16 jobs restore the checkpoint and run `renode_test.py --sanity-test <name>` in parallel.
+1. **commission** – downloads `renode-demo-<build-type>-lighting_app-mg24`, runs `renode_test.py --sanity-commission` (which includes `test_tc_commission`), uploads `commissioned.save`, and emits the test matrix.
+2. **sanity** matrix – one job per remaining test in `sanity_flows.yaml`, each restoring the checkpoint and running `renode_test.py --sanity-test <name>` in parallel.
 
-Local usage:
+Steps apply the UTF pass criteria: mandatory ID subsets for global lists, attribute ranges and string lengths, and OTBR cross-checks via `ot-ctl` for `test_tc_dgthnw_2_01`. Demo and sanity flows share one step runner; step keys are documented at the top of `harness/renode_runner.py`. As in UTF, a test whose precondition is not met (for example `test_tc_cnet_4_06` without feature map 2) is skipped rather than failed.
+
+Local usage: `--sanity-test` takes zero or more test names, and runs every test when none are given. Each test restores the commissioned checkpoint first, so tests are independent. A multi-test run continues past failures, prints a summary, and exits non-zero if any test failed.
+
+Commission and run the full suite in one invocation (`--save` is optional and keeps the checkpoint for later runs):
 
 ```sh
 ./renode_integration/harness/renode_test.py \
-  --sanity-commission --board brd4187c \
+  --sanity-test --board brd4187c \
   --matter-elf /path/to/matter_thread_soc_lighting_app_freertos.out \
   --save renode_integration/out/commissioned.save
+```
 
+Rerun selected tests against a saved checkpoint, skipping commissioning:
+
+```sh
 ./renode_integration/harness/renode_test.py \
-  --sanity-test test_tc_binfo_1_01 \
+  --sanity-test test_tc_binfo_1_01 test_tc_i_2_02 \
   --checkpoint renode_integration/out/commissioned.save
 ```
+
+`--sanity-commission --save PATH` commissions and saves the checkpoint without running other tests, as the CI commission job does.
 
 ### CI provisioning test
 Will be implemented in future PRs.

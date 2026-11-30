@@ -90,6 +90,8 @@ runs:
 
     - name: Fetch Renode bundle
       shell: bash
+      env:
+        GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
       run: python3 renode_integration/scripts/fetch_bundle.py
 
     - name: Install harness dependencies

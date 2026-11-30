@@ -99,11 +99,7 @@ def run_shell(tester: object, cmd: str, timeout_s: float = DEFAULT_UART_TIMEOUT_
     tester.ClearReport()
     test_lib.write_line(tester, f'{cmd}; echo "__RC=$?"')
     matched = test_lib.wait_for(tester, r"^__RC=(\d+)\r?$", timeout=timeout_s, endline=True)
-    report = str(tester.GetReport())
-    line_match = re.search(r"__RC=(\d+)", matched) if matched else None
-    if line_match is not None:
-        return int(line_match.group(1)), report
-    raise RuntimeError(f"missing command exit status in console response\n{report[-2000:]}")
+    return int(re.search(r"__RC=(\d+)", matched).group(1)), str(tester.GetReport())
 
 
 def _rcp_commands(name: str, elf: Path, uart_hub: str, medium: str) -> list[str]:

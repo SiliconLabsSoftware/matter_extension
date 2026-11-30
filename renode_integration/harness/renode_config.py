@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 @file renode_config.py
-@brief Renode demo matrix: Matter example apps, boards, and CI artifact naming.
+@brief Renode test configuration: demo apps, boards, sanity tests, and CI job matrices.
 
-Loads app metadata from demo_flows.yaml and emits the parallel demo job matrix.
+Loads demo_flows.yaml and sanity_flows.yaml and emits the parallel demo or sanity job matrix.
 """
 
 from __future__ import annotations
@@ -22,9 +22,9 @@ with Path(__file__).with_name("demo_flows.yaml").open(encoding="utf-8") as handl
 with Path(__file__).with_name("sanity_flows.yaml").open(encoding="utf-8") as handle:
     SANITY_FLOWS = yaml.safe_load(handle)
 
-SANITY_MATRIX_TESTS = tuple(
-    name for name in SANITY_FLOWS if name != "test_tc_commission"
-)
+# Runs during commissioning, before the commissioned checkpoint is saved.
+SANITY_COMMISSION_TEST = "test_tc_commission"
+SANITY_TESTS = tuple(name for name in SANITY_FLOWS if name != SANITY_COMMISSION_TEST)
 
 DEMO_APPS = tuple(DEMO_FLOWS)
 EXTRA_DEMO_APP = {
@@ -77,7 +77,7 @@ def write_job_github_outputs(
 
 
 def sanity_matrix_include() -> list[dict[str, str]]:
-    return [{"sanity-test": name} for name in SANITY_MATRIX_TESTS]
+    return [{"sanity-test": name} for name in SANITY_TESTS]
 
 
 def main() -> None:

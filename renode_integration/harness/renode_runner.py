@@ -1,19 +1,39 @@
 """
 @file renode_runner.py
-@brief Run Matter Renode demo flows and manual provisioning sessions.
+@brief Run Matter Renode demo flows, sanity tests, and manual provisioning sessions.
 
-Loads demo_flows.yaml for post-commission verification and drives MatterSim UART
-sessions against the bundled linux-booted-thread checkpoint.
+Runs demo_flows.yaml and sanity_flows.yaml steps after commissioning, against the bundled
+linux-booted-thread checkpoint. Both files share the step keys below.
+
+Step keys:
+  command        hub shell command. {var} expands extracted values
+  uart: soc      send command to the Matter SoC CLI instead. expect is the prompt to wait for
+  expect         regex the output must match
+  expect_status  status substring. when set, no other check applies
+  value          checks on the read attribute value: min, max, equals, not_equals,
+                 max_len, bool, ipv6_prefix. null passes min/max.
+  list           checks on a list attribute: contains, excludes, max_entries, each
+  fields         {Label: value checks} for every struct field with that label
+  extract        {var: regex}; group 1 is stored for later steps
+  retries        extra attempts, one simulated second apart, when a check fails
+  skip_unless    a failed check skips the test instead of failing it
+  type: readonly_pair  read, write, read again. The write must be rejected and leave the
+                 value unchanged unless writable (then value_after_write applies).
+                 value/fields/expect apply to the first read. skip_if_unsupported skips
+                 optional attributes.
 """
 
 from __future__ import annotations
 
+import ipaddress
 import re
-import time
+import sys
+import tempfile
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, NoReturn
 
-from renode_config import DEMO_FLOWS, SANITY_FLOWS
+from renode_config import DEMO_FLOWS, SANITY_COMMISSION_TEST, SANITY_FLOWS
 
 import matter_sim
 from matter_sim import DEFAULT_BUNDLE, DEFAULT_UART_TIMEOUT_S, MatterSim, run_shell
@@ -26,8 +46,17 @@ DISCRIMINATOR = "3840"
 COMMISSION_TIMEOUT_S = 1200
 STEP_TIMEOUT_S = 300
 
+_TOO = re.compile(r"(?:\[TOO\]|CHIP:TOO:)(.*)$")
+_LABELED = re.compile(r"^([A-Za-z]\w*):\s*(.*)$")
+_LIST_ENTRY = re.compile(r"^\[\d+\]:\s*(-?\d+)\b")
+_ATTRIBUTE_HEADER = re.compile(r"^Endpoint:.*\bAttribute\b")
 
-def commission(hub: object, node_id: int, timeout_s: float = COMMISSION_TIMEOUT_S) -> None:
+
+class SanitySkip(Exception):
+    """A test precondition is not met, as with pytest.skip in UTF."""
+
+
+def _commission(hub: object, node_id: int, timeout_s: float = COMMISSION_TIMEOUT_S) -> None:
     pair_cmd = (
         f"chip-tool pairing ble-thread {node_id} "
         f'"hex:$(cat /tmp/thread-dataset.hex)" {PASSCODE} {DISCRIMINATOR}'
@@ -38,25 +67,132 @@ def commission(hub: object, node_id: int, timeout_s: float = COMMISSION_TIMEOUT_
         raise RuntimeError(f"commissioning node {node_id} failed (rc={pair_rc})\n{pair_out[-2000:]}")
 
 
-def _strip_ansi(text: str) -> str:
-    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+def _run_logged(hub: object, command: str) -> tuple[int, str]:
+    print(f"Running: {command}")
+    rc, report = run_shell(hub, command, STEP_TIMEOUT_S)
+    return rc, re.sub(r"\x1b\[[0-9;]*m", "", report)
 
 
-def _response_fingerprint(report: str) -> str:
-    payloads = []
-    for line in _strip_ansi(report).splitlines():
-        if "[TOO]" not in line:
-            continue
-        payload = line.split("[TOO]", 1)[1].strip()
-        if re.match(r"^(?:Device|Endpoint|Cluster|Attribute|DataVersion):", payload):
-            continue
-        if payload:
-            payloads.append(payload)
-    return "\n".join(payloads)
+def _hub_uart(sim: MatterSim, timeout_s: float = DEFAULT_UART_TIMEOUT_S) -> object:
+    hub = sim.hub_uart(timeout_s)
+    test_lib.write_line(hub, "")
+    test_lib.wait_for(hub, r"#\s*$", timeout=timeout_s)
+    return hub
+
+
+def _expand(text: str, ctx: dict[str, str]) -> str:
+    """Substitute {var} placeholders. JSON braces in commands are left alone."""
+    def substitute(match: re.Match[str]) -> str:
+        if match.group(1) not in ctx:
+            raise RuntimeError(f"missing flow variable {match.group(1)!r} in {text!r}")
+        return ctx[match.group(1)]
+
+    return re.sub(r"\{(\w+)\}", substitute, text)
+
+
+def _payload(report: str) -> list[str]:
+    """chip-tool [TOO] log payloads, without timestamps or indentation."""
+    lines = []
+    for line in report.splitlines():
+        if (match := _TOO.search(line)) and (payload := match.group(1).strip()):
+            lines.append(payload)
+    return lines
+
+
+def _attribute_value(report: str) -> tuple[str, str]:
+    """Label and value of the attribute logged after the read report header."""
+    lines = _payload(report)
+    for header, line in zip(lines, lines[1:]):
+        if _ATTRIBUTE_HEADER.match(header) and (match := _LABELED.match(line)):
+            return match.group(1), match.group(2).strip()
+    raise RuntimeError(f"attribute value not found\n{report[-2000:]}")
+
+
+def _check_value(label: str, value: str, spec: dict[str, Any], ctx: dict[str, str], *, null_ok: bool) -> None:
+    def fail(reason: str) -> NoReturn:
+        raise RuntimeError(f"{label}: {value!r} {reason}")
+
+    if "equals" in spec and value != (expected := _expand(str(spec["equals"]), ctx)):
+        fail(f"is not {expected!r}")
+    if "not_equals" in spec and value == _expand(str(spec["not_equals"]), ctx):
+        fail(f"is still {value!r}")
+    if spec.get("bool") and value not in ("TRUE", "FALSE"):
+        fail("is not a boolean")
+    if "max_len" in spec and len(value) > spec["max_len"]:
+        fail(f"is longer than {spec['max_len']}")
+    if "ipv6_prefix" in spec:
+        network = ipaddress.IPv6Network(_expand(spec["ipv6_prefix"], ctx), strict=False)
+        if not value or not network.network_address.packed.hex().upper().startswith(value.upper()):
+            fail(f"does not match prefix {network}")
+    if "min" in spec or "max" in spec:
+        if value == "null":
+            if not null_ok:
+                fail("is null")
+            return
+        try:
+            number = int(value, 16) if value.lower().startswith("0x") else int(value)
+        except ValueError:
+            fail("is not an integer")
+        if not spec.get("min", number) <= number <= spec.get("max", number):
+            fail(f"is outside [{spec.get('min')}, {spec.get('max')}]")
+
+
+def _check_list(report: str, spec: dict[str, Any], ctx: dict[str, str]) -> None:
+    label, value = _attribute_value(report)
+    if not (count_match := re.fullmatch(r"(\d+) entries", value)):
+        raise RuntimeError(f"{label} is not a list: {value!r}")
+    count = int(count_match.group(1))
+    if count > spec.get("max_entries", count):
+        raise RuntimeError(f"{label} has {count} entries, more than {spec['max_entries']}")
+    if not {"contains", "excludes", "each"} & spec.keys():
+        return
+
+    entries = [int(match.group(1)) for line in _payload(report) if (match := _LIST_ENTRY.match(line))]
+    if len(entries) != count:
+        raise RuntimeError(f"{label}: parsed {len(entries)} of {count} entries\n{report[-2000:]}")
+    if missing := set(spec.get("contains", [])) - set(entries):
+        raise RuntimeError(f"{label} is missing {sorted(missing)}: {entries}")
+    if present := set(spec.get("excludes", [])) & set(entries):
+        raise RuntimeError(f"{label} must not contain {sorted(present)}: {entries}")
+    for entry in entries:
+        _check_value(f"{label} entry", str(entry), spec.get("each", {}), ctx, null_ok=False)
+
+
+def _check_report(step: dict[str, Any], report: str, ctx: dict[str, str]) -> None:
+    """Content checks shared by command steps and the first read of a readonly_pair."""
+    if (expect := step.get("expect")) and not re.search(expect, report):
+        raise RuntimeError(f"pattern {expect!r} not found\n{report[-2000:]}")
+    if "value" in step:
+        _check_value(*_attribute_value(report), step["value"], ctx, null_ok=True)
+    if "list" in step:
+        _check_list(report, step["list"], ctx)
+    for label, spec in step.get("fields", {}).items():
+        for line in _payload(report):
+            if (match := _LABELED.match(line)) and match.group(1) == label:
+                _check_value(label, match.group(2).strip(), spec, ctx, null_ok=False)
+
+
+def _check_step(step: dict[str, Any], rc: int, report: str, ctx: dict[str, str]) -> None:
+    if expect_status := step.get("expect_status"):
+        if not re.search(re.escape(expect_status), report, re.I):
+            raise RuntimeError(f"expected status {expect_status!r} in output\n{report[-2000:]}")
+        return
+
+    _check_report(step, report, ctx)
+    for key, pattern in step.get("extract", {}).items():
+        if not (match := re.search(pattern, report, re.DOTALL)):
+            raise RuntimeError(f"extract {key!r} failed for pattern {pattern!r}\n{report[-2000:]}")
+        ctx[key] = match.group(1).strip()
+
+    if rc != 0 and "status = 0x00 (SUCCESS)" not in report:
+        raise RuntimeError(f"command failed with exit code {rc}\n{report[-2000:]}")
 
 
 def _read_fingerprint(rc: int, report: str) -> str:
-    fingerprint = _response_fingerprint(report)
+    fingerprint = "\n".join(
+        line for line in _payload(report)
+        if not re.match(r"^(?:Device|Endpoint|Cluster|Attribute|DataVersion):", line)
+    )
     if rc != 0 or not fingerprint or re.search(
         r"Run command failure|status\s*=\s*0x(?!0+\b)[0-9a-f]+", report, re.I
     ):
@@ -64,212 +200,72 @@ def _read_fingerprint(rc: int, report: str) -> str:
     return fingerprint
 
 
-def _format_command(command: str, ctx: dict[str, str]) -> str:
-    try:
-        return command.format(**ctx)
-    except KeyError as exc:
-        raise RuntimeError(f"missing flow variable {exc} for command {command!r}") from exc
-
-
-def _hub_uart(
-    sim: MatterSim,
-    timeout_s: float = DEFAULT_UART_TIMEOUT_S,
-    *,
-    require_prompt: bool = False,
-) -> object:
-    hub = sim.hub_uart(timeout_s)
-    test_lib.write_line(hub, "")
-    ready = test_lib.wait_for(hub, r"#\s*$", timeout=timeout_s)
-    if require_prompt and ready is None:
-        raise RuntimeError("hub shell did not become ready")
-    return hub
-
-
-def run_hub_step(
-    step: dict[str, Any],
-    hub: object,
-    ctx: dict[str, str],
-    *,
-    timeout_s: float = STEP_TIMEOUT_S,
-) -> None:
-    step_type = step.get("type")
-    if step_type == "readonly_pair":
-        _run_readonly_pair(step, hub, ctx, timeout_s=timeout_s)
-        return
-
-    command = _format_command(step["command"], ctx)
-    print(f"Running: {command}")
-    rc, report = run_shell(hub, command, timeout_s)
-
-    if step.get("skip_if_status") and re.search(step["skip_if_status"], report, re.I):
-        print(f"Skipping step (matched {step['skip_if_status']!r})")
-        return
-
-    expect_status = step.get("expect_status")
-    if expect_status:
-        if not re.search(re.escape(expect_status), report, re.I):
-            raise RuntimeError(f"expected status {expect_status!r} in output\n{report[-2000:]}")
-        return
-
-    if step.get("expect_failure"):
-        if not re.search(r"UNSUPPORTED_WRITE|Run command failure", report):
-            raise RuntimeError(f"expected command failure in output\n{report[-2000:]}")
-        return
-
-    cleaned_report = _strip_ansi(report)
-    if expect := step.get("expect"):
-        if not re.search(expect, cleaned_report):
-            raise RuntimeError(f"pattern {expect!r} not found\n{report[-2000:]}")
-
-    if extract := step.get("extract"):
-        for key, pattern in extract.items():
-            match = re.search(pattern, cleaned_report, re.DOTALL)
-            if not match:
-                raise RuntimeError(f"extract {key!r} failed for pattern {pattern!r}\n{report[-2000:]}")
-            ctx[key] = match.group(1)
-
-    if rc != 0 and not step.get("allow_nonzero_rc"):
-        if "status = 0x00 (SUCCESS)" not in cleaned_report:
-            raise RuntimeError(f"command failed with exit code {rc}\n{report[-2000:]}")
-
-
-def _run_readonly_pair(
-    step: dict[str, Any],
-    hub: object,
-    ctx: dict[str, str],
-    *,
-    timeout_s: float,
-) -> None:
-    read_cmd = _format_command(step["read"], ctx)
-    write_cmd = _format_command(step["write"], ctx)
-    print(f"Running: {read_cmd}")
-    read_rc, read_out = run_shell(hub, read_cmd, timeout_s)
-    if step.get("skip_if_unsupported") and re.search(r"UNSUPPORTED_ATTRIBUTE", read_out):
+def _run_readonly_pair(step: dict[str, Any], hub: object, ctx: dict[str, str]) -> None:
+    """Read, write, read again: unsupported writes must be rejected and leave the value unchanged."""
+    read_cmd = _expand(step["read"], ctx)
+    read_rc, read_out = _run_logged(hub, read_cmd)
+    if step.get("skip_if_unsupported") and "UNSUPPORTED_ATTRIBUTE" in read_out:
         print("Skipping optional attribute (unsupported on DUT)")
         return
 
     baseline = _read_fingerprint(read_rc, read_out)
-    print(f"Running: {write_cmd}")
-    write_rc, write_out = run_shell(hub, write_cmd, timeout_s)
-    if not step.get("writable"):
+    _check_report(step, read_out, ctx)
+    writable = step.get("writable", False)
+    write_rc, write_out = _run_logged(hub, _expand(step["write"], ctx))
+    if not writable:
         if not re.search(r"\bUNSUPPORTED_WRITE\b|status\s*=\s*0x0*88\b", write_out, re.I):
             raise RuntimeError(f"expected unsupported write\n{write_out[-2000:]}")
-
     elif write_rc != 0:
         raise RuntimeError(f"attribute write failed (rc={write_rc})\n{write_out[-2000:]}")
 
-    print(f"Running: {read_cmd}")
-    read_again_rc, read_again = run_shell(hub, read_cmd, timeout_s)
-    again = _read_fingerprint(read_again_rc, read_again)
-    if step.get("writable"):
-        expect = step.get("expect_after_write", "")
-        if expect and not re.search(re.escape(expect), _strip_ansi(read_again)):
-            raise RuntimeError(f"expected {expect!r} after write\n{read_again[-2000:]}")
-    else:
-        if again != baseline:
-            raise RuntimeError("attribute changed after unsupported write\n" f"before:\n{baseline}\nafter:\n{again}")
+    again_rc, again_out = _run_logged(hub, read_cmd)
+    again = _read_fingerprint(again_rc, again_out)
+    if writable:
+        if "value_after_write" in step:
+            _check_value(*_attribute_value(again_out), step["value_after_write"], ctx, null_ok=False)
+    elif again != baseline:
+        raise RuntimeError(f"attribute changed after unsupported write\nbefore:\n{baseline}\nafter:\n{again}")
 
 
-def run_sanity_steps(steps: list[dict[str, Any]], hub: object) -> None:
+def _run_soc_step(step: dict[str, Any], soc: object | None) -> None:
+    if soc is None:
+        raise RuntimeError("flow has no SoC UART")
+    print(f"SoC command: {step['command']}")
+    test_lib.write_line(soc, step["command"])
+    test_lib.wait_for(soc, step.get("expect", r"chip>\s*$|>\s*$"), timeout=STEP_TIMEOUT_S)
+
+
+def _run_step(step: dict[str, Any], hub: object, soc: object | None, ctx: dict[str, str]) -> None:
+    if step.get("type") == "readonly_pair":
+        _run_readonly_pair(step, hub, ctx)
+        return
+    if step.get("uart") == "soc":
+        _run_soc_step(step, soc)
+        return
+
+    command = _expand(step["command"], ctx)
+    attempts = 1 + step.get("retries", 0)
+    for attempt in range(1, attempts + 1):
+        rc, report = _run_logged(hub, command)
+        try:
+            _check_step(step, rc, report, ctx)
+            return
+        except RuntimeError as exc:
+            reason = str(exc).splitlines()[0]
+            if attempt < attempts:
+                print(f"Retrying: {reason}")
+                test_lib.delay(1)
+                continue
+            if step.get("skip_unless"):
+                raise SanitySkip(reason) from exc
+            raise
+
+
+def _run_flow(steps: list[dict[str, Any]], hub: object, soc: object | None = None) -> None:
+    """Run flow steps in order. Raises SanitySkip when a ``skip_unless`` precondition fails."""
     ctx: dict[str, str] = {}
     for step in steps:
-        run_hub_step(step, hub, ctx)
-
-
-def _chip_tool_subject_from_acl(report: str) -> int | None:
-    match = re.search(r"Subjects:\s*\d+\s+entries.*?\[1\]:\s*(\d+)", report, re.DOTALL | re.I)
-    return int(match.group(1)) if match else None
-
-
-def _grant_switch_acl_on_light(hub: object, light_node: int, switch_node: int) -> None:
-    read_cmd = f"chip-tool accesscontrol read acl {light_node} 0"
-    print(f"Running: {read_cmd}")
-    read_rc, report = run_shell(hub, read_cmd, timeout_s=STEP_TIMEOUT_S)
-    if read_rc != 0:
-        raise RuntimeError(f"ACL read failed (rc={read_rc})\n{report[-2000:]}")
-    chip_tool_id = _chip_tool_subject_from_acl(report)
-    if chip_tool_id is None:
-        raise RuntimeError(f"could not parse chip-tool subject from ACL\n{report[-2000:]}")
-    acl_json = (
-        f'[{{"fabricIndex": 1, "privilege": 5, "authMode": 2, "subjects": [{chip_tool_id}], '
-        f'"targets": null}},{{"fabricIndex": 1, "privilege": 3, "authMode": 2, '
-        f'"subjects": [{switch_node}], "targets": null}}]'
-    )
-    write_cmd = f"chip-tool accesscontrol write acl '{acl_json}' {light_node} 0"
-    print(f"Running: {write_cmd}")
-    write_rc, write_out = run_shell(hub, write_cmd, timeout_s=STEP_TIMEOUT_S)
-    if write_rc != 0:
-        raise RuntimeError(f"ACL write failed (rc={write_rc})\n{write_out[-2000:]}")
-
-
-def _onoff_value_from_report(report: str) -> str | None:
-    values = re.findall(r"\b(?:OnOff|value):\s*(TRUE|FALSE|1|0)\b", report, re.I)
-    if not values:
-        return None
-    return "1" if values[-1].upper() in ("TRUE", "1") else "0"
-
-
-def _wait_for_onoff_change(
-    hub: object, command: str, prior_onoff: str | None, timeout_s: float
-) -> str:
-    if prior_onoff is None:
-        raise RuntimeError("missing on-off baseline for toggle comparison")
-    deadline = time.monotonic() + timeout_s
-    while True:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise RuntimeError(f"on-off value did not change (still {prior_onoff})")
-        rc, report = run_shell(hub, command, timeout_s=remaining)
-        if rc != 0:
-            raise RuntimeError(f"on-off read failed with exit code {rc}\n{report[-2000:]}")
-        after = _onoff_value_from_report(report)
-        if after is None:
-            raise RuntimeError(f"could not parse on-off read\n{report[-2000:]}")
-        if after != prior_onoff:
-            return after
-        time.sleep(min(1.0, max(0.0, deadline - time.monotonic())))
-
-
-def _run_step(
-    step: dict[str, Any],
-    hub: object,
-    soc: object | None,
-    soc_light: object | None,
-    prior_onoff: str | None,
-) -> str | None:
-    command = step["command"]
-    uart = step.get("uart", "hub")
-    expect = step.get("expect")
-    expect_onoff_change = step.get("expect_onoff_change", False)
-    timeout_s = float(step.get("timeout_s", STEP_TIMEOUT_S))
-
-    if uart == "hub":
-        print(f"Running: {command}")
-        if expect_onoff_change:
-            return _wait_for_onoff_change(hub, command, prior_onoff, timeout_s)
-        rc, report = run_shell(hub, command, timeout_s=timeout_s)
-        if expect is not None and not re.search(expect, report):
-            raise RuntimeError(f"step failed: pattern {expect!r} not found\n{report[-2000:]}")
-        if rc != 0:
-            raise RuntimeError(f"step failed with exit code {rc}\n{report[-2000:]}")
-        return prior_onoff
-
-    if uart not in ("soc", "soc_light"):
-        raise ValueError(f"unknown UART {uart!r}")
-    tester = soc if uart == "soc" else soc_light
-    if tester is None:
-        raise RuntimeError(f"no UART tester for {uart}")
-    print(f"SoC command: {command}")
-    test_lib.write_line(tester, command)
-    report = str(tester.GetReport())
-    if expect is not None:
-        matched = test_lib.wait_for(tester, expect, timeout=timeout_s)
-        if matched is None:
-            raise RuntimeError(f"step failed: pattern {expect!r} not found\n{report[-2000:]}")
-    else:
-        if test_lib.wait_for(tester, r"chip>\s*$|>\s*$", timeout=timeout_s) is None:
-            raise RuntimeError("step failed: SoC command prompt not received")
-    return prior_onoff
+        _run_step(step, hub, soc, ctx)
 
 
 def run_demo(
@@ -291,9 +287,6 @@ def run_demo(
         raise ValueError(f"{app} requires its companion ELF ({flow['extra_app']})")
     if extra_elf is not None and not dual:
         raise ValueError("companion ELF supplied for an app without a companion")
-    if dual:
-        light_node = int(flow["light_node"])
-        switch_node = int(flow["switch_node"])
 
     sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=interactive)
     try:
@@ -307,34 +300,17 @@ def run_demo(
                 board, extra_elf.resolve(), machine_name="matter_soc_light", cli_port=3453
             )
             sim.soc_uart(machine_name="matter_soc_light")
-            commission(hub, light_node)
+            _commission(hub, int(flow["light_node"]))
 
         sim.attach_matter_soc(board, elf)
         soc = sim.soc_uart()
-        commission(hub, switch_node if dual else NODE_ID)
-        if dual:
-            _grant_switch_acl_on_light(hub, light_node, switch_node)
-
-        steps = flow["steps"] if flow and not interactive else []
-        if dual:
-            onoff_before = None
-            for step in steps:
-                if step.get("command") == "switch onoff toggle":
-                    baseline_cmd = f"chip-tool onoff read on-off {light_node} 1"
-                    read_rc, read_out = run_shell(hub, baseline_cmd, STEP_TIMEOUT_S)
-                    if read_rc != 0:
-                        raise RuntimeError(f"on-off baseline read failed\n{read_out[-2000:]}")
-                    onoff_before = _onoff_value_from_report(read_out)
-                    if onoff_before is None:
-                        raise RuntimeError(f"could not parse on-off baseline\n{read_out[-2000:]}")
-                onoff_before = _run_step(step, hub, soc, None, onoff_before)
-        else:
-            for step in steps:
-                _run_step(step, hub, None, None, None)
+        _commission(hub, int(flow["switch_node"]) if dual else NODE_ID)
 
         if interactive:
             print("Device commissioned. Enter hub shell commands. exit, Ctrl-D, or Ctrl-C to close.")
             matter_sim.interactive_hub(hub, STEP_TIMEOUT_S)
+        else:
+            _run_flow(flow["steps"], hub, soc)
     finally:
         sim.close()
 
@@ -351,7 +327,7 @@ def run_provision(
     sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=True)
     try:
         sim.load_thread_checkpoint()
-        hub = _hub_uart(sim, timeout, require_prompt=True)
+        hub = _hub_uart(sim, timeout)
         sim.attach_provision_image(provision_image)
         sim.mount_provision(hub, timeout)
 
@@ -369,24 +345,17 @@ def run_provision(
         sim.close()
 
 
-def run_sanity_commission(
-    elf: Path,
-    *,
-    board: str,
-    save_path: Path,
-) -> None:
-    """Commission, run commission verification steps, and save a commissioned checkpoint."""
-    elf = elf.resolve()
+def run_sanity_commission(elf: Path, *, board: str, save_path: Path) -> None:
+    """Commission, run the commission sanity flow, and save a commissioned checkpoint."""
     save_path = save_path.resolve()
-    flow = SANITY_FLOWS["test_tc_commission"]
     sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=False)
     try:
         sim.load_thread_checkpoint()
         hub = _hub_uart(sim)
-        sim.attach_matter_soc(board, elf)
+        sim.attach_matter_soc(board, elf.resolve())
         sim.soc_uart()
-        commission(hub, NODE_ID)
-        run_sanity_steps(flow["steps"], hub)
+        _commission(hub, NODE_ID)
+        _run_flow(SANITY_FLOWS[SANITY_COMMISSION_TEST]["steps"], hub)
         save_path.parent.mkdir(parents=True, exist_ok=True)
         sim.save(save_path)
         print(f"Saved commissioned checkpoint: {save_path}")
@@ -394,22 +363,50 @@ def run_sanity_commission(
         sim.close()
 
 
-def run_sanity_test(name: str, checkpoint: Path) -> None:
-    """Restore a commissioned checkpoint and run one sanity flow."""
-    if name not in SANITY_FLOWS:
-        raise ValueError(f"unknown sanity test {name!r}")
-    if name == "test_tc_commission":
-        raise ValueError("test_tc_commission runs only in --sanity-commission mode")
-    checkpoint = checkpoint.resolve()
-    if not checkpoint.is_file():
-        raise FileNotFoundError(f"checkpoint not found: {checkpoint}")
+def run_sanity_tests(
+    names: Sequence[str],
+    *,
+    checkpoint: Path | None = None,
+    elf: Path | None = None,
+    board: str | None = None,
+    save_path: Path | None = None,
+) -> list[str]:
+    """Run sanity flows, each from a fresh restore of a commissioned checkpoint.
 
-    flow = SANITY_FLOWS[name]
-    sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=False)
-    try:
-        sim.load_thread_checkpoint(checkpoint=checkpoint)
-        hub = _hub_uart(sim)
-        sim.soc_uart()
-        run_sanity_steps(flow["steps"], hub)
-    finally:
-        sim.close()
+    Without ``checkpoint``, commission ``elf`` first and keep the checkpoint at
+    ``save_path`` (or a temporary file). Returns the names of failed tests;
+    tests skipped on an unmet precondition are not failures.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        if checkpoint is None:
+            checkpoint = save_path or Path(tmp) / "commissioned.save"
+            run_sanity_commission(elf, board=board, save_path=checkpoint)
+
+        failed, skipped = [], []
+        for name in names:
+            print(f"=== Sanity test {name}")
+            sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=False)
+            try:
+                sim.load_thread_checkpoint(checkpoint=checkpoint)
+                hub = _hub_uart(sim)
+                sim.soc_uart()
+                _run_flow(SANITY_FLOWS[name]["steps"], hub)
+            except SanitySkip as exc:
+                print(f"Sanity test {name} skipped: {exc}")
+                skipped.append(name)
+            except Exception as exc:
+                print(f"Sanity test {name} failed: {exc}", file=sys.stderr)
+                failed.append(name)
+            else:
+                print(f"Sanity test {name} passed")
+            finally:
+                sim.close()
+
+    if len(names) > 1:
+        passed = len(names) - len(failed) - len(skipped)
+        print(f"Sanity summary: {passed} passed, {len(skipped)} skipped, {len(failed)} failed")
+        for name in skipped:
+            print(f"  SKIPPED {name}")
+        for name in failed:
+            print(f"  FAILED {name}")
+    return failed
