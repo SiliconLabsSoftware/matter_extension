@@ -11,6 +11,7 @@
     "standard": {
         "default": [
             {
+                "_comment": "MG24 with default dev build options",
                 "board": "xg24_rb4187c",
                 "target": "BRD4187C",
                 "device": "on-off-light",
@@ -74,6 +75,7 @@
     "full": {
         "default": [
             {
+                "_comment": "MG26 with default dev build options, but using the full Zephyr networking stack instead of OT endpoints directly",
                 "board": "xg26_rb4121a",
                 "target": "BRD4121A",
                 "device": "on-off-light",
@@ -105,6 +107,7 @@
                 ]
             },
             {
+                "_comment": "MGM24 is a release(LTO)+logs build",
                 "board": "xgm240_rb4316a",
                 "target": "BRD4316A",
                 "device": "on-off-light",
@@ -112,10 +115,15 @@
                 "in_artifact": "merged_xgm240_rb4316a_mgm240pb22vna.hex",
                 "out_artifact": "matter_thread_soc_all_device_app_on_off_light_series_2_zephyr_lto_full.hex",
                 "arguments": [
-                    "CONFIG_ISR_TABLES_LOCAL_DECLARATION=y",
-                    "CONFIG_LTO=y",
-                    "CONFIG_LTO_SINGLE_THREADED=y",
-                    "CONFIG_CBPRINTF_FP_SUPPORT=n",
+                    "-DFILE_SUFFIX=release",
+                    "-DCONFIG_LOG=y",
+                    "-DCONFIG_LOG_DEFAULT_LEVEL=3",
+                    "-DCONFIG_MATTER_LOG_LEVEL=3",
+                    "-DCONFIG_CHIP_APP_LOG_LEVEL=3",
+                    "-DCONFIG_PRINTK=y",
+                    "-DCONFIG_CONSOLE=y",
+                    "-DCONFIG_UART_CONSOLE=y",
+                    "-DCONFIG_SERIAL=y",
                     "-DALL_DEVICES_ENABLED_DEVICES=on-off-light",
                     "-DCONFIG_CHIP_DEVICE_SOFTWARE_VERSION=1",
                     "-DCONFIG_CHIP_DEVICE_SOFTWARE_VERSION_STRING=\"1.0\"",
@@ -130,10 +138,15 @@
                 "in_artifact": "zephyr/zephyr/matter.ota",
                 "out_artifact": "matter_thread_soc_all_device_app_on_off_light_series_2_zephyr_lto.ota",
                 "arguments": [
-                    "CONFIG_ISR_TABLES_LOCAL_DECLARATION=y",
-                    "CONFIG_LTO=y",
-                    "CONFIG_LTO_SINGLE_THREADED=y",
-                    "CONFIG_CBPRINTF_FP_SUPPORT=n",
+                    "-DFILE_SUFFIX=release",
+                    "-DCONFIG_LOG=y",
+                    "-DCONFIG_LOG_DEFAULT_LEVEL=3",
+                    "-DCONFIG_MATTER_LOG_LEVEL=3",
+                    "-DCONFIG_CHIP_APP_LOG_LEVEL=3",
+                    "-DCONFIG_PRINTK=y",
+                    "-DCONFIG_CONSOLE=y",
+                    "-DCONFIG_UART_CONSOLE=y",
+                    "-DCONFIG_SERIAL=y",
                     "-DALL_DEVICES_ENABLED_DEVICES=on-off-light",
                     "-DCONFIG_CHIP_OTA_IMAGE_BUILD=y",
                     "-DCONFIG_CHIP_DEVICE_SOFTWARE_VERSION=2",
