@@ -79,7 +79,9 @@ def _run_logged(hub: object, command: str) -> tuple[int, str]:
 def _hub_uart(sim: MatterSim, timeout_s: float = DEFAULT_UART_TIMEOUT_S) -> object:
     hub = sim.hub_uart(timeout_s)
     test_lib.write_line(hub, "")
-    test_lib.wait_for(hub, r"#\s*$", timeout=timeout_s)
+    if test_lib.wait_for(hub, r"#\s*$", timeout=timeout_s) is None:
+        report = str(hub.GetReport())
+        raise RuntimeError(f"hub shell did not become ready\n{report[-2000:]}")
     return hub
 
 
@@ -238,9 +240,13 @@ def _run_readonly_pair(step: dict[str, Any], hub: object, ctx: dict[str, str]) -
 def _run_soc_step(step: dict[str, Any], soc: object | None) -> None:
     if soc is None:
         raise RuntimeError("flow has no SoC UART")
-    print(f"SoC command: {step['command']}")
-    test_lib.write_line(soc, step["command"])
-    test_lib.wait_for(soc, step.get("expect", r"chip>\s*$|>\s*$"), timeout=STEP_TIMEOUT_S)
+    command = step["command"]
+    expect = step.get("expect", r"chip>\s*$|>\s*$")
+    print(f"SoC command: {command}")
+    test_lib.write_line(soc, command)
+    if test_lib.wait_for(soc, expect, timeout=STEP_TIMEOUT_S) is None:
+        report = str(soc.GetReport())
+        raise RuntimeError(f"SoC command {command!r} timed out waiting for {expect!r}\n{report[-2000:]}")
 
 
 def _run_step(step: dict[str, Any], hub: object, soc: object | None, ctx: dict[str, str]) -> None:
