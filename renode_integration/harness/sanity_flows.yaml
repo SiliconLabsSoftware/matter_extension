@@ -4,19 +4,19 @@ test_tc_commission:
   # these steps run the post-commissioning steps of this test case
   steps:
   - command: chip-tool descriptor read device-type-list 101 0xFFFF
-    expect: status = 0x00 \(SUCCESS\)
+    list: {}
   - command: chip-tool descriptor read server-list 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    list: {}
   - command: chip-tool descriptor read server-list 101 1
-    expect: status = 0x00 \(SUCCESS\)
+    list: {}
   - command: chip-tool accesscontrol read feature-map 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
 test_tc_i_1_01:
   steps:
   - command: chip-tool identify read cluster-revision 101 1
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 1, max: 65535}
   - command: chip-tool identify read feature-map 101 1
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
   - command: chip-tool identify read attribute-list 101 1
     list: {contains: [0, 1, 0xFFF8, 0xFFF9, 0xFFFB, 0xFFFC, 0xFFFD]}
   - command: chip-tool identify read accepted-command-list 101 1
@@ -58,9 +58,9 @@ test_tc_i_2_02:
 test_tc_binfo_1_01:
   steps:
   - command: chip-tool basicinformation read cluster-revision 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 1, max: 65535}
   - command: chip-tool basicinformation read feature-map 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
   - command: chip-tool basicinformation read attribute-list 101 0
     list: {contains: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 19, 0xFFF8, 0xFFF9, 0xFFFB, 0xFFFC, 0xFFFD]}
   - command: chip-tool basicinformation read accepted-command-list 101 0
@@ -70,9 +70,9 @@ test_tc_binfo_1_01:
 test_tc_opcreds_1_02:
   steps:
   - command: chip-tool operationalcredentials read cluster-revision 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 1, max: 65535}
   - command: chip-tool operationalcredentials read feature-map 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
   - command: chip-tool operationalcredentials read attribute-list 101 0
     list: {contains: [0, 1, 2, 3, 4, 5, 0xFFF8, 0xFFF9, 0xFFFB, 0xFFFC, 0xFFFD]}
   - command: chip-tool operationalcredentials read accepted-command-list 101 0
@@ -82,9 +82,9 @@ test_tc_opcreds_1_02:
 test_tc_cnet_1_03:
   steps:
   - command: chip-tool networkcommissioning read cluster-revision 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 1, max: 65535}
   - command: chip-tool networkcommissioning read feature-map 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
   # Attribute 8 (SupportedWiFiBands) must be absent on Thread.
   - command: chip-tool networkcommissioning read attribute-list 101 0
     list:
@@ -97,9 +97,9 @@ test_tc_cnet_1_03:
 test_tc_dggen_1_01:
   steps:
   - command: chip-tool generaldiagnostics read cluster-revision 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 1, max: 65535}
   - command: chip-tool generaldiagnostics read feature-map 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
   - command: chip-tool generaldiagnostics read attribute-list 101 0
     list: {contains: [0, 1, 8, 0xFFF8, 0xFFF9, 0xFFFB, 0xFFFC, 0xFFFD]}
   - command: chip-tool generaldiagnostics read accepted-command-list 101 0
@@ -109,9 +109,9 @@ test_tc_dggen_1_01:
 test_tc_dgthnw_1_01:
   steps:
   - command: chip-tool threadnetworkdiagnostics read cluster-revision 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 1, max: 65535}
   - command: chip-tool threadnetworkdiagnostics read feature-map 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
   - command: chip-tool threadnetworkdiagnostics read attribute-list 101 0
     list:
       contains: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 59, 60, 61, 62,
@@ -123,9 +123,9 @@ test_tc_dgthnw_1_01:
 test_tc_acl_1_01:
   steps:
   - command: chip-tool accesscontrol read cluster-revision 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 1, max: 65535}
   - command: chip-tool accesscontrol read feature-map 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    value: {min: 0, max: 4294967295}
   - command: chip-tool accesscontrol read attribute-list 101 0
     list: {contains: [0, 2, 3, 4, 0xFFF8, 0xFFF9, 0xFFFB, 0xFFFC, 0xFFFD]}
   - command: chip-tool accesscontrol read accepted-command-list 101 0
@@ -156,7 +156,7 @@ test_tc_binfo_2_01:
     value: *uint16
   - type: readonly_pair
     read: chip-tool basicinformation read node-label 101 0
-    write: chip-tool basicinformation write node-label '"abcd"' 101 0
+    write: chip-tool basicinformation write node-label abcd 101 0
     writable: true
     value: *str32
     value_after_write: {equals: abcd}
@@ -364,11 +364,11 @@ test_tc_dgthnw_2_01:
   - command: chip-tool threadnetworkdiagnostics read delay 101 0
     value: *uint32
   - command: chip-tool threadnetworkdiagnostics read security-policy 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    expect: 'SecurityPolicy:'
   - command: chip-tool threadnetworkdiagnostics read channel-page0mask 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    expect: 'ChannelPage0Mask:'
   - command: chip-tool threadnetworkdiagnostics read operational-dataset-components 101 0
-    expect: status = 0x00 \(SUCCESS\)
+    expect: 'OperationalDatasetComponents:'
   - command: chip-tool threadnetworkdiagnostics read active-network-faults-list 101 0
     list: {max_entries: 4, each: {min: 0, max: 3}}
 test_tc_dgthnw_2_02:

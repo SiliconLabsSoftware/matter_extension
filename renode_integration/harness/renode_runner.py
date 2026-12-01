@@ -26,6 +26,7 @@ Step keys:
 from __future__ import annotations
 
 import ipaddress
+import multiprocessing
 import re
 import sys
 import tempfile
@@ -45,6 +46,7 @@ PASSCODE = "20202021"
 DISCRIMINATOR = "3840"
 COMMISSION_TIMEOUT_S = 1200
 STEP_TIMEOUT_S = 300
+_SKIPPED_EXIT = 2
 
 _TOO = re.compile(r"(?:\[TOO\]|CHIP:TOO:)(.*)$")
 _LABELED = re.compile(r"^([A-Za-z]\w*):\s*(.*)$")
@@ -70,7 +72,8 @@ def _commission(hub: object, node_id: int, timeout_s: float = COMMISSION_TIMEOUT
 def _run_logged(hub: object, command: str) -> tuple[int, str]:
     print(f"Running: {command}")
     rc, report = run_shell(hub, command, STEP_TIMEOUT_S)
-    return rc, re.sub(r"\x1b\[[0-9;]*m", "", report)
+    report = re.sub(r"\x1b\[[0-9;]*m", "", report)
+    return rc, re.sub(r"(?m)^\[host: [^\r\n]*?\] ", "", report)
 
 
 def _hub_uart(sim: MatterSim, timeout_s: float = DEFAULT_UART_TIMEOUT_S) -> object:
@@ -122,7 +125,12 @@ def _check_value(label: str, value: str, spec: dict[str, Any], ctx: dict[str, st
         fail(f"is longer than {spec['max_len']}")
     if "ipv6_prefix" in spec:
         network = ipaddress.IPv6Network(_expand(spec["ipv6_prefix"], ctx), strict=False)
-        if not value or not network.network_address.packed.hex().upper().startswith(value.upper()):
+        try:
+            encoded = bytes.fromhex(value)
+        except ValueError:
+            fail("is not a hex-encoded prefix")
+        expected = bytes([network.prefixlen]) + network.network_address.packed[: (network.prefixlen + 7) // 8]
+        if encoded != expected:
             fail(f"does not match prefix {network}")
     if "min" in spec or "max" in spec:
         if value == "null":
@@ -363,6 +371,25 @@ def run_sanity_commission(elf: Path, *, board: str, save_path: Path) -> None:
         sim.close()
 
 
+def _run_sanity_test(name: str, checkpoint: Path) -> None:
+    """Restore the commissioned checkpoint and run one sanity flow. Exit code reports the result."""
+    sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=False)
+    try:
+        sim.load_thread_checkpoint(checkpoint=checkpoint)
+        hub = _hub_uart(sim)
+        sim.soc_uart()
+        _run_flow(SANITY_FLOWS[name]["steps"], hub)
+    except SanitySkip as exc:
+        print(f"Sanity test {name} skipped: {exc}", flush=True)
+        sys.exit(_SKIPPED_EXIT)
+    except Exception as exc:
+        print(f"Sanity test {name} failed: {exc}", file=sys.stderr, flush=True)
+        sys.exit(1)
+    finally:
+        sim.close()
+    print(f"Sanity test {name} passed", flush=True)
+
+
 def run_sanity_tests(
     names: Sequence[str],
     *,
@@ -382,25 +409,19 @@ def run_sanity_tests(
             checkpoint = save_path or Path(tmp) / "commissioned.save"
             run_sanity_commission(elf, board=board, save_path=checkpoint)
 
+        # Renode cannot load a second emulation in one process, so each test gets its own.
+        spawn = multiprocessing.get_context("spawn")
         failed, skipped = [], []
         for name in names:
-            print(f"=== Sanity test {name}")
-            sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=False)
-            try:
-                sim.load_thread_checkpoint(checkpoint=checkpoint)
-                hub = _hub_uart(sim)
-                sim.soc_uart()
-                _run_flow(SANITY_FLOWS[name]["steps"], hub)
-            except SanitySkip as exc:
-                print(f"Sanity test {name} skipped: {exc}")
+            print(f"=== Sanity test {name}", flush=True)
+            process = spawn.Process(target=_run_sanity_test, args=(name, checkpoint))
+            process.start()
+            process.join()
+            if process.exitcode == _SKIPPED_EXIT:
                 skipped.append(name)
-            except Exception as exc:
-                print(f"Sanity test {name} failed: {exc}", file=sys.stderr)
+            elif process.exitcode != 0:
+                print(f"Sanity test {name} failed (exit code {process.exitcode})", file=sys.stderr)
                 failed.append(name)
-            else:
-                print(f"Sanity test {name} passed")
-            finally:
-                sim.close()
 
     if len(names) > 1:
         passed = len(names) - len(failed) - len(skipped)
