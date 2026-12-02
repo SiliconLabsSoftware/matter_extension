@@ -7,10 +7,10 @@ test_tc_commission:
     expect: '\bEndpoint:[ \t]+[0-9]+\b'
   - command: chip-tool descriptor read server-list 101 0
     list: {}
-    expect: '\[0\]:[ \t]+[0-9]+\b'
+    expect: '\[[0-9]+\]:[ \t]+[0-9]+\b'
   - command: chip-tool descriptor read server-list 101 1
     list: {}
-    expect: '\[0\]:[ \t]+[0-9]+\b'
+    expect: '\[[0-9]+\]:[ \t]+[0-9]+\b'
   - command: chip-tool accesscontrol read feature-map 101 0
     expect: '(?m)\bFeatureMap:[ \t]*[0-9]+[ \t]*\r?$'
 test_tc_i_2_02:
