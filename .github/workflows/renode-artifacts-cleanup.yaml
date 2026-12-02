@@ -54,7 +54,7 @@ jobs:
           PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
         run: |
           case "$CLEANUP_MODE" in
-            pr) ./renode_integration/scripts/delete_pr_packages.py --pr "$PR_NUMBER" ;;
-            stale-runtime) ./renode_integration/scripts/delete_pr_packages.py --stale-runtime ;;
+            pr) ./renode_integration/scripts/delete_bundle_versions.py --pr "$PR_NUMBER" ;;
+            stale-runtime) ./renode_integration/scripts/delete_bundle_versions.py --stale-runtime ;;
             *) echo "Unknown cleanup mode: $CLEANUP_MODE" >&2; exit 1 ;;
           esac

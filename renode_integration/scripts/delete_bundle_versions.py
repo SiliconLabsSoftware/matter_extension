@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-@file delete_pr_packages.py
+@file delete_bundle_versions.py
 @brief Delete GHCR bundle versions by PR suffix or stale published runtime tags.
 """
 
