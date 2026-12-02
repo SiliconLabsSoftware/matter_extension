@@ -4,13 +4,15 @@ test_tc_commission:
   # these steps run the post-commissioning steps of this test case
   steps:
   - command: chip-tool descriptor read device-type-list 101 0xFFFF
-    list: {}
+    expect: '\bEndpoint:[ \t]+[0-9]+\b'
   - command: chip-tool descriptor read server-list 101 0
     list: {}
+    expect: '\[0\]:[ \t]+[0-9]+\b'
   - command: chip-tool descriptor read server-list 101 1
     list: {}
+    expect: '\[0\]:[ \t]+[0-9]+\b'
   - command: chip-tool accesscontrol read feature-map 101 0
-    value: {min: 0, max: 4294967295}
+    expect: '(?m)\bFeatureMap:[ \t]*[0-9]+[ \t]*\r?$'
 test_tc_i_2_02:
   steps:
   - command: chip-tool identify read identify-type 101 1
@@ -53,6 +55,7 @@ test_tc_cnet_4_06:
     list: {contains: [49]}
     skip_unless: true
   - command: chip-tool networkcommissioning read feature-map 101 0
+    expect: '(?m)\bFeatureMap:[ \t]*[0-9]+[ \t]*\r?$'
     value: {equals: 2}
     skip_unless: true
   - command: chip-tool networkcommissioning add-or-update-thread-network hex:{thread_net_id} 101 0 --Breadcrumb 1

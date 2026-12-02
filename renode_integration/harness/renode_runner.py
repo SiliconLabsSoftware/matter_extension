@@ -15,7 +15,7 @@ Step keys:
   list           checks for a list attribute; contains requires specific integer entries
   extract        {var: regex}; group 1 is stored for later steps
   retries        extra attempts, one simulated second apart, when a check fails
-  skip_unless    a failed check skips the test instead of failing it
+  skip_unless    an unmet requirement on a successful read skips the test
 """
 
 from __future__ import annotations
@@ -51,6 +51,10 @@ _ATTRIBUTE_HEADER = re.compile(r"^Endpoint:.*\bAttribute\b")
 
 class SanitySkip(Exception):
     """A test precondition is not met, as with pytest.skip in UTF."""
+
+
+class _RequirementMismatch(RuntimeError):
+    """A value or list was parsed but did not meet the requirement."""
 
 
 def _commission(hub: object, node_id: int, timeout_s: float = COMMISSION_TIMEOUT_S) -> None:
@@ -128,7 +132,7 @@ def _check_value(label: str, value: str, spec: dict[str, Any], ctx: dict[str, st
         raise RuntimeError(f"{label}: {value!r} {reason}")
 
     if "equals" in spec and value != (expected := _expand(str(spec["equals"]), ctx)):
-        fail(f"is not {expected!r}")
+        raise _RequirementMismatch(f"{label}: {value!r} is not {expected!r}")
     if "not_equals" in spec and value == _expand(str(spec["not_equals"]), ctx):
         fail(f"is still {value!r}")
     if value != "null" and ("min" in spec or "max" in spec):
@@ -152,7 +156,7 @@ def _check_list(report: str, spec: dict[str, Any]) -> None:
     if len(entries) != count:
         raise RuntimeError(f"{label}: parsed {len(entries)} of {count} entries\n{report[-2000:]}")
     if missing := set(spec["contains"]) - set(entries):
-        raise RuntimeError(f"{label} is missing {sorted(missing)}: {entries}")
+        raise _RequirementMismatch(f"{label} is missing {sorted(missing)}: {entries}")
 
 
 def _check_step(step: dict[str, Any], rc: int, report: str, ctx: dict[str, str]) -> None:
@@ -160,6 +164,9 @@ def _check_step(step: dict[str, Any], rc: int, report: str, ctx: dict[str, str])
         if not re.search(re.escape(expect_status), report, re.I):
             raise RuntimeError(f"expected status {expect_status!r} in output\n{report[-2000:]}")
         return
+
+    if rc != 0 and (step.get("skip_unless") or "status = 0x00 (SUCCESS)" not in report):
+        raise RuntimeError(f"command failed with exit code {rc}\n{report[-2000:]}")
 
     if (expect := step.get("expect")) and not re.search(expect, report):
         raise RuntimeError(f"pattern {expect!r} not found\n{report[-2000:]}")
@@ -171,9 +178,6 @@ def _check_step(step: dict[str, Any], rc: int, report: str, ctx: dict[str, str])
         if not (match := re.search(pattern, report, re.DOTALL)):
             raise RuntimeError(f"extract {key!r} failed for pattern {pattern!r}\n{report[-2000:]}")
         ctx[key] = match.group(1).strip()
-
-    if rc != 0 and "status = 0x00 (SUCCESS)" not in report:
-        raise RuntimeError(f"command failed with exit code {rc}\n{report[-2000:]}")
 
 
 def _run_soc_step(step: dict[str, Any], soc: object | None) -> None:
@@ -206,7 +210,7 @@ def _run_step(step: dict[str, Any], hub: object, soc: object | None, ctx: dict[s
                 print(f"Retrying: {reason}")
                 test_lib.delay(1)
                 continue
-            if step.get("skip_unless"):
+            if step.get("skip_unless") and isinstance(exc, _RequirementMismatch):
                 raise SanitySkip(reason) from exc
             raise
 
