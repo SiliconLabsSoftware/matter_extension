@@ -373,6 +373,17 @@ pipeline
                 }
             }
         }
+        stage('Trigger SQA Smoke Pipeline')
+        {
+           when {
+               expression { env.BRANCH_NAME == "main" || env.BRANCH_NAME.startsWith("release_") }
+           }
+           steps {
+               script {
+                   pipelineFunctions.trigger_sqa_pipelines("smoke")
+               }
+           }
+        }
         stage('Trigger SQA Zephyr Pipelines')
         {
             when {
