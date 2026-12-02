@@ -236,7 +236,7 @@ Workflow [`.github/workflows/renode-sanity-tests.yaml`](../.github/workflows/ren
 1. **commission** – downloads `renode-demo-<build-type>-lighting_app-mg24`, runs `renode_test.py --sanity-commission` (which includes `test_tc_commission`), uploads `commissioned.save`, and emits the test matrix.
 2. **sanity** matrix – one job per remaining test in `sanity_flows.yaml`, each restoring the checkpoint and running `renode_test.py --sanity-test <name>` in parallel.
 
-Steps apply the UTF pass criteria: mandatory ID subsets for global lists, attribute ranges and string lengths, and OTBR cross-checks via `ot-ctl` for `test_tc_dgthnw_2_01`. Demo and sanity flows share one step runner; step keys are documented at the top of `harness/renode_runner.py`. As in UTF, a test whose precondition is not met (for example `test_tc_cnet_4_06` without feature map 2) is skipped rather than failed.
+The suite covers commissioning, the Identify timer, network scan breadcrumbs, and rejection of Thread network changes when the fail-safe is unarmed. Demo and sanity flows share the step runner in `harness/renode_runner.py`. The runner skips `test_tc_cnet_4_06` when the device lacks the Network Commissioning cluster or its feature map differs from 2.
 
 Local usage: `--sanity-test` takes zero or more test names, and runs every test when none are given. Each test restores the commissioned checkpoint first, so tests are independent. A multi-test run continues past failures, prints a summary, and exits non-zero if any test failed.
 
@@ -253,7 +253,7 @@ Rerun selected tests against a saved checkpoint, skipping commissioning:
 
 ```sh
 ./renode_integration/harness/renode_test.py \
-  --sanity-test test_tc_binfo_1_01 test_tc_i_2_02 \
+  --sanity-test test_tc_i_2_02 test_tc_cnet_4_22 \
   --checkpoint renode_integration/out/commissioned.save
 ```
 
