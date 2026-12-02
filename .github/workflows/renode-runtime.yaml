@@ -124,6 +124,8 @@ jobs:
 
   publish-runtime:
     needs: build-runtime
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
     if: github.event_name != 'workflow_dispatch' || inputs.publish
     strategy:
       fail-fast: false
@@ -158,6 +160,18 @@ jobs:
         uses: oras-project/setup-oras@v2
 
       - name: Publish runtime to GHCR
+        id: publish
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | oras login ghcr.io -u "${{ github.actor }}" --password-stdin
           ./renode_integration/scripts/publish_bundle.py --bundle runtime --action push
+
+  cleanup-stale-runtime:
+    needs: publish-runtime
+    if: github.event_name != 'pull_request' && needs.publish-runtime.outputs.published == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/renode-artifacts-cleanup.yaml
+    with:
+      mode: stale-runtime
+    secrets: inherit

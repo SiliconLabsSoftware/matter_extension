@@ -197,8 +197,9 @@ Individual scripts under `scripts/` are for CI and pipeline development,
 - [`renode-runtime.yaml`](../.github/workflows/renode-runtime.yaml): runtime only, fetches
   common from GHCR when not called by `renode-matter-hub`. Runs on pull requests and pushes
   that change `sim-manifest.json` or `scripts/build_renode.py`, and via `workflow_dispatch`.
-- [`renode-pr-artifacts-cleanup.yaml`](../.github/workflows/renode-pr-artifacts-cleanup.yaml):
-  deletes the `-pr-<PR-NUM>` tags of every bundle when the PR closes.
+- [`renode-artifacts-cleanup.yaml`](../.github/workflows/renode-artifacts-cleanup.yaml):
+  PR close deletes `-pr-<PR-NUM>` bundle tags. After a non-PR runtime publish,
+  `renode-runtime` calls the same workflow to drop stale published runtime tags.
 
 Publishing follows `common.publish_tag`: a pull request against an active branch
 (`ACTIVE_BRANCHES` in `scripts/common.py`) publishes `<tag>-pr-<PR-NUM>`, a push or dispatch

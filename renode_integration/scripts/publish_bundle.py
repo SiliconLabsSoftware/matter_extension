@@ -88,6 +88,10 @@ def push(kind):
         check=True,
     )
     print(f"Published {package}:{tag}")
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if output_path:
+        with open(output_path, "a", encoding="utf-8") as output:
+            print("published=true", file=output)
 
 
 def parse_args():
