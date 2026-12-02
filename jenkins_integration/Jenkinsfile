@@ -144,6 +144,10 @@ pipeline
                     when { expression { true } }
                     steps {
                         script {
+                            sh '''
+                                git config --global --add safe.directory "${WORKSPACE}"
+                                git submodule update --init --depth 1 third_party/matter_sdk
+                            '''
                             def isPr = (env.CHANGE_ID?.trim()) || (env.BRANCH_NAME ==~ /^PR-\d+$/)
                             def scannerArgs = "-Dsonar.scm.disabled=true"
                             if (isPr) {
