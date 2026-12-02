@@ -24,7 +24,8 @@ import multiprocessing
 import re
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -63,6 +64,13 @@ def _commission(hub: object, node_id: int, timeout_s: float = COMMISSION_TIMEOUT
         raise RuntimeError(f"commissioning node {node_id} failed (rc={pair_rc})\n{pair_out[-2000:]}")
 
 
+def _attach_and_commission(sim: MatterSim, hub: object, board: str, elf: Path, node_id: int) -> object:
+    sim.attach_matter_soc(board, elf)
+    soc = sim.soc_uart()
+    _commission(hub, node_id)
+    return soc
+
+
 def _run_logged(hub: object, command: str) -> tuple[int, str]:
     print(f"Running: {command}")
     rc, report = run_shell(hub, command, STEP_TIMEOUT_S)
@@ -70,13 +78,21 @@ def _run_logged(hub: object, command: str) -> tuple[int, str]:
     return rc, re.sub(r"(?m)^\[host: [^\r\n]*?\] ", "", report)
 
 
-def _hub_uart(sim: MatterSim, timeout_s: float = DEFAULT_UART_TIMEOUT_S) -> object:
-    hub = sim.hub_uart(timeout_s)
-    test_lib.write_line(hub, "")
-    if test_lib.wait_for(hub, r"#\s*$", timeout=timeout_s) is None:
-        report = str(hub.GetReport())
-        raise RuntimeError(f"hub shell did not become ready\n{report[-2000:]}")
-    return hub
+@contextmanager
+def _thread_session(
+    *,
+    socket_consoles: bool,
+    checkpoint: Path | None = None,
+    timeout_s: float = DEFAULT_UART_TIMEOUT_S,
+) -> Iterator[tuple[MatterSim, object]]:
+    with closing(MatterSim(DEFAULT_BUNDLE, socket_consoles=socket_consoles)) as sim:
+        sim.load_thread_checkpoint(checkpoint=checkpoint)
+        hub = sim.hub_uart(timeout_s)
+        test_lib.write_line(hub, "")
+        if test_lib.wait_for(hub, r"#\s*$", timeout=timeout_s) is None:
+            report = str(hub.GetReport())
+            raise RuntimeError(f"hub shell did not become ready\n{report[-2000:]}")
+        yield sim, hub
 
 
 def _expand(text: str, ctx: dict[str, str]) -> str:
@@ -222,11 +238,7 @@ def run_demo(
     if extra_elf is not None and not dual:
         raise ValueError("companion ELF supplied for an app without a companion")
 
-    sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=interactive)
-    try:
-        sim.load_thread_checkpoint()
-        hub = _hub_uart(sim)
-
+    with _thread_session(socket_consoles=interactive) as (sim, hub):
         if dual:
             # Both ELFs use the same commissioning identity. Pair the light
             # before attaching the switch so discovery has a single candidate.
@@ -236,17 +248,14 @@ def run_demo(
             sim.soc_uart(machine_name="matter_soc_light")
             _commission(hub, int(flow["light_node"]))
 
-        sim.attach_matter_soc(board, elf)
-        soc = sim.soc_uart()
-        _commission(hub, int(flow["switch_node"]) if dual else NODE_ID)
+        node_id = int(flow["switch_node"]) if dual else NODE_ID
+        soc = _attach_and_commission(sim, hub, board, elf, node_id)
 
         if interactive:
             print("Device commissioned. Enter hub shell commands. exit, Ctrl-D, or Ctrl-C to close.")
             matter_sim.interactive_hub(hub, STEP_TIMEOUT_S)
         else:
             _run_flow(flow["steps"], hub, soc)
-    finally:
-        sim.close()
 
 
 def run_provision(
@@ -258,10 +267,7 @@ def run_provision(
     timeout: float = DEFAULT_UART_TIMEOUT_S,
 ) -> None:
     """Mount provisioning tools and open the hub prompt with an uncommissioned SoC."""
-    sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=True)
-    try:
-        sim.load_thread_checkpoint()
-        hub = _hub_uart(sim, timeout)
+    with _thread_session(socket_consoles=True, timeout_s=timeout) as (sim, hub):
         sim.attach_provision_image(provision_image)
         sim.mount_provision(hub, timeout)
 
@@ -275,44 +281,31 @@ def run_provision(
             "Enter non-interactive guest shell commands. exit, Ctrl-D or Ctrl-C closes."
         )
         matter_sim.interactive_hub(hub, timeout)
-    finally:
-        sim.close()
 
 
 def run_sanity_commission(elf: Path, *, board: str, save_path: Path) -> None:
     """Commission, run the commission sanity flow, and save a commissioned checkpoint."""
     save_path = save_path.resolve()
-    sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=False)
-    try:
-        sim.load_thread_checkpoint()
-        hub = _hub_uart(sim)
-        sim.attach_matter_soc(board, elf.resolve())
-        sim.soc_uart()
-        _commission(hub, NODE_ID)
+    with _thread_session(socket_consoles=False) as (sim, hub):
+        _attach_and_commission(sim, hub, board, elf.resolve(), NODE_ID)
         _run_flow(SANITY_FLOWS[SANITY_COMMISSION_TEST]["steps"], hub)
         save_path.parent.mkdir(parents=True, exist_ok=True)
         sim.save(save_path)
         print(f"Saved commissioned checkpoint: {save_path}")
-    finally:
-        sim.close()
 
 
 def _run_sanity_test(name: str, checkpoint: Path) -> None:
     """Restore the commissioned checkpoint and run one sanity flow. Exit code reports the result."""
-    sim = MatterSim(DEFAULT_BUNDLE, socket_consoles=False)
     try:
-        sim.load_thread_checkpoint(checkpoint=checkpoint)
-        hub = _hub_uart(sim)
-        sim.soc_uart()
-        _run_flow(SANITY_FLOWS[name]["steps"], hub)
+        with _thread_session(socket_consoles=False, checkpoint=checkpoint) as (sim, hub):
+            sim.soc_uart()
+            _run_flow(SANITY_FLOWS[name]["steps"], hub)
     except SanitySkip as exc:
         print(f"Sanity test {name} skipped: {exc}", flush=True)
         sys.exit(_SKIPPED_EXIT)
     except Exception as exc:
         print(f"Sanity test {name} failed: {exc}", file=sys.stderr, flush=True)
         sys.exit(1)
-    finally:
-        sim.close()
     print(f"Sanity test {name} passed", flush=True)
 
 
