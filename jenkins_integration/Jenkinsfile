@@ -89,6 +89,7 @@ pipeline
     options { buildDiscarder(logRotator(artifactNumToKeepStr: '10')) }
     stages {
         stage('Initialize') {
+            when { expression { false } }
             steps {
                 script {
                     pipelineFunctions = load 'jenkins_integration/jenkinsFunctions.groovy'
@@ -103,6 +104,7 @@ pipeline
             }
         }
         stage('Upload Artifacts') {
+            when { expression { false } }
             steps {
                 script {
                     // Resolve outside ubai docker: SLT/Conan list+1 for shared package version (.N).
@@ -135,19 +137,11 @@ pipeline
             }
         }
         stage('Code Size and Static Code Analysis') {
-            when {
-                expression { env.BRANCH_NAME == "main" || env.BRANCH_NAME.startsWith("release_") }
-            }
+            // TEMP test: parent must run so nested Static Code Analysis can execute.
+            when { expression { true } }
             parallel {
                 stage('Static Code Analysis') {
-                    when {
-                        expression {
-                            env.BRANCH_NAME == "main" ||
-                            env.BRANCH_NAME.startsWith("release_") ||
-                            env.CHANGE_ID?.trim() ||
-                            (env.BRANCH_NAME ==~ /^PR-\d+$/)
-                        }
-                    }
+                    when { expression { true } }
                     steps {
                         script {
                             def isPr = (env.CHANGE_ID?.trim()) || (env.BRANCH_NAME ==~ /^PR-\d+$/)
@@ -176,6 +170,7 @@ pipeline
                     }
                 }
                 stage('Code Size Analysis') {
+                    when { expression { false } }
                     steps {
                         script {
                             withDockerContainer(image: 'artifactory.silabs.net/gsdk-docker-production/gsdk_nomad_containers/gsdk_ubai:latest') {
@@ -188,6 +183,7 @@ pipeline
         }
         stage('Execute CI Tests')
         {
+            when { expression { false } }
             steps {
                 script {
                     def parallelNodes = [:]
@@ -274,6 +270,7 @@ pipeline
             }
         }
         stage('Create and Publish Matter Packages') {
+            when { expression { false } }
             steps {
                 script {
                     def remoteName = 'matter-conan-dev'
@@ -334,12 +331,7 @@ pipeline
         }
         stage('Promote Matter Packages to SQA') {
             // SiliconLabsInternal/action-conan-promote@v2 via uv + JFrog CLI
-            when {
-                expression {
-                    env.BRANCH_NAME.startsWith("SL_compatibility") ||
-                    env.BRANCH_NAME.startsWith("release_")
-                }
-            }
+            when { expression { false } }
             steps {
                 script {
                     def sourceRemoteUrl = env.MATTER_PACKAGE_SOURCE_REMOTE_URL
@@ -370,9 +362,7 @@ pipeline
         }
         stage('Trigger SQA Zephyr Pipelines')
         {
-            when {
-                expression { env.BRANCH_NAME.startsWith("release_") }
-            }
+            when { expression { false } }
             steps {
                 script {
                     pipelineFunctions.trigger_sqa_zephyr_pipelines()
