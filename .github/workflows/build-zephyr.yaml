@@ -259,20 +259,12 @@ jobs:
   package-zephyr:
     name: Package Zephyr artifacts
     needs: [prepare, zephyr-all-devices]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: success()
     runs-on: ubuntu-latest
     steps:
-      - name: Download successful Zephyr artifacts
-        uses: actions/download-artifact@v8
-        with:
-          pattern: dev-artifacts-zephyr-*
-          merge-multiple: true
-          path: artifacts/
-
-      - name: Upload consolidated Zephyr artifacts
-        uses: actions/upload-artifact@v7
+      - name: Merge Zephyr artifacts
+        uses: actions/upload-artifact/merge@v7
         with:
           name: dev-artifacts-zephyr
-          path: artifacts/
-          if-no-files-found: error
-          overwrite: true
+          pattern: dev-artifacts-zephyr-*
+          delete-merged: true
