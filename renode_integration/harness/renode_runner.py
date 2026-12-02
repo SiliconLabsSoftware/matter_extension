@@ -337,23 +337,14 @@ def run_sanity_tests(
 
         # Renode cannot load a second emulation in one process, so each test gets its own.
         spawn = multiprocessing.get_context("spawn")
-        failed, skipped = [], []
+        failed = []
         for name in names:
             print(f"=== Sanity test {name}", flush=True)
             process = spawn.Process(target=_run_sanity_test, args=(name, checkpoint))
             process.start()
             process.join()
-            if process.exitcode == _SKIPPED_EXIT:
-                skipped.append(name)
-            elif process.exitcode != 0:
+            if process.exitcode not in (0, _SKIPPED_EXIT):
                 print(f"Sanity test {name} failed (exit code {process.exitcode})", file=sys.stderr)
                 failed.append(name)
 
-    if len(names) > 1:
-        passed = len(names) - len(failed) - len(skipped)
-        print(f"Sanity summary: {passed} passed, {len(skipped)} skipped, {len(failed)} failed")
-        for name in skipped:
-            print(f"  SKIPPED {name}")
-        for name in failed:
-            print(f"  FAILED {name}")
     return failed

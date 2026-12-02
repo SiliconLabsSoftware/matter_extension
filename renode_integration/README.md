@@ -231,12 +231,12 @@ Jobs run in parallel (`fail-fast: false`), one per app and board: 13 apps × nin
 
 ### CI sanity tests
 
-Workflow [`.github/workflows/renode-sanity-tests.yaml`](../.github/workflows/renode-sanity-tests.yaml) mirrors the Jenkins CI sanity suite for **brd4187c** `lighting_app` using step definitions in `harness/sanity_flows.yaml`. It is called directly by both the source and package-based **Build Dev apps** workflows after `build_lighting_app` completes. Pilot jobs use `continue-on-error: true`. Setup, commissioning, and test failures emit warning annotations and record their actual status in job summaries. Tests are skipped when commissioning does not produce a checkpoint.
+Workflow [`.github/workflows/renode-sanity-tests.yaml`](../.github/workflows/renode-sanity-tests.yaml) mirrors the Jenkins CI sanity suite for **brd4187c** `lighting_app` using step definitions in `harness/sanity_flows.yaml`. It is called directly by both the source and package-based **Build Dev apps** workflows after `build_lighting_app` completes. Pilot jobs use `continue-on-error: true`. Tests are skipped when commissioning does not produce a checkpoint.
 
 1. **commission** – downloads `renode-demo-<build-type>-lighting_app-mg24`, runs `renode_test.py --sanity-commission` (which includes `test_tc_commission`), uploads `commissioned.save`, and emits the test matrix.
 2. **sanity** matrix – one job per remaining test in `sanity_flows.yaml`, each restoring the checkpoint and running `renode_test.py --sanity-test <name>` in parallel.
 
-Local usage: `--sanity-test` takes zero or more test names, and runs every test when none are given. Each test restores the commissioned checkpoint first, so tests are independent. A multi-test run continues past failures, prints a summary, and exits non-zero if any test failed.
+Local usage: `--sanity-test` takes zero or more test names, and runs every test when none are given. Each test restores the commissioned checkpoint first, so tests are independent. A multi-test run prints each test's result, continues past failures, and exits non-zero if any test failed.
 
 Commission and run the full suite in one invocation (`--save` is optional and keeps the checkpoint for later runs):
 

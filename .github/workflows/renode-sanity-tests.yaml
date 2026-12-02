@@ -73,18 +73,6 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      - name: Report pilot result
-        if: always()
-        shell: bash
-        env:
-          RESULT: ${{ job.status }}
-          LABEL: Sanity commissioning
-        run: |
-          echo "### $LABEL: $RESULT" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$RESULT" != "success" ]]; then
-            echo "::warning title=Renode sanity pilot::$LABEL: $RESULT. Pilot failure is non-blocking. Inspect this job's logs."
-          fi
-
   sanity:
     name: ${{ matrix.sanity-test }}
     needs: commission
@@ -115,28 +103,3 @@ jobs:
           ./renode_integration/harness/renode_test.py \
             --sanity-test "${{ matrix.sanity-test }}" \
             --checkpoint "${{ env.CHECKPOINT }}"
-
-      - name: Report pilot result
-        if: always()
-        shell: bash
-        env:
-          RESULT: ${{ job.status }}
-          LABEL: ${{ matrix.sanity-test }}
-        run: |
-          echo "### $LABEL: $RESULT" >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$RESULT" != "success" ]]; then
-            echo "::warning title=Renode sanity pilot::$LABEL: $RESULT. Pilot failure is non-blocking. Inspect this job's logs."
-          fi
-
-  summary:
-    name: Sanity summary
-    needs: [commission, sanity]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Aggregate job results
-        run: |
-          echo "## Renode sanity mirror (brd4187c lighting)" >> "$GITHUB_STEP_SUMMARY"
-          echo "This pilot is non-blocking. Failed jobs emit warning annotations and record their actual status in their job summaries." >> "$GITHUB_STEP_SUMMARY"
-          echo "Tests run only when commissioning produced a checkpoint." >> "$GITHUB_STEP_SUMMARY"
-          echo "[View jobs and failure annotations](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> "$GITHUB_STEP_SUMMARY"
