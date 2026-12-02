@@ -236,8 +236,6 @@ Workflow [`.github/workflows/renode-sanity-tests.yaml`](../.github/workflows/ren
 1. **commission** – downloads `renode-demo-<build-type>-lighting_app-mg24`, runs `renode_test.py --sanity-commission` (which includes `test_tc_commission`), uploads `commissioned.save`, and emits the test matrix.
 2. **sanity** matrix – one job per remaining test in `sanity_flows.yaml`, each restoring the checkpoint and running `renode_test.py --sanity-test <name>` in parallel.
 
-The suite covers commissioning, the Identify timer, network scan breadcrumbs, and rejection of Thread network changes when the fail-safe is unarmed. Demo and sanity flows share the step runner in `harness/renode_runner.py`. The runner skips `test_tc_cnet_4_06` when the device lacks the Network Commissioning cluster or its feature map differs from 2.
-
 Local usage: `--sanity-test` takes zero or more test names, and runs every test when none are given. Each test restores the commissioned checkpoint first, so tests are independent. A multi-test run continues past failures, prints a summary, and exits non-zero if any test failed.
 
 Commission and run the full suite in one invocation (`--save` is optional and keeps the checkpoint for later runs):
