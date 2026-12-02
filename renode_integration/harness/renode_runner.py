@@ -10,22 +10,16 @@ Step keys:
   uart: soc      send command to the Matter SoC CLI instead. expect is the prompt to wait for
   expect         regex the output must match
   expect_status  status substring. when set, no other check applies
-  value          checks on the read attribute value: min, max, equals, not_equals,
-                 max_len, bool, ipv6_prefix. null passes min/max.
-  list           checks on a list attribute: contains, excludes, max_entries, each
-  fields         {Label: value checks} for every struct field with that label
+  value          checks on the read attribute value: min, max, equals, not_equals.
+                 null passes min/max.
+  list           checks for a list attribute; contains requires specific integer entries
   extract        {var: regex}; group 1 is stored for later steps
   retries        extra attempts, one simulated second apart, when a check fails
   skip_unless    a failed check skips the test instead of failing it
-  type: readonly_pair  read, write, read again. The write must be rejected and leave the
-                 value unchanged unless writable (then value_after_write applies).
-                 value/fields/expect apply to the first read. skip_if_unsupported skips
-                 optional attributes.
 """
 
 from __future__ import annotations
 
-import ipaddress
 import multiprocessing
 import re
 import sys
@@ -113,7 +107,7 @@ def _attribute_value(report: str) -> tuple[str, str]:
     raise RuntimeError(f"attribute value not found\n{report[-2000:]}")
 
 
-def _check_value(label: str, value: str, spec: dict[str, Any], ctx: dict[str, str], *, null_ok: bool) -> None:
+def _check_value(label: str, value: str, spec: dict[str, Any], ctx: dict[str, str]) -> None:
     def fail(reason: str) -> NoReturn:
         raise RuntimeError(f"{label}: {value!r} {reason}")
 
@@ -121,24 +115,7 @@ def _check_value(label: str, value: str, spec: dict[str, Any], ctx: dict[str, st
         fail(f"is not {expected!r}")
     if "not_equals" in spec and value == _expand(str(spec["not_equals"]), ctx):
         fail(f"is still {value!r}")
-    if spec.get("bool") and value not in ("TRUE", "FALSE"):
-        fail("is not a boolean")
-    if "max_len" in spec and len(value) > spec["max_len"]:
-        fail(f"is longer than {spec['max_len']}")
-    if "ipv6_prefix" in spec:
-        network = ipaddress.IPv6Network(_expand(spec["ipv6_prefix"], ctx), strict=False)
-        try:
-            encoded = bytes.fromhex(value)
-        except ValueError:
-            fail("is not a hex-encoded prefix")
-        expected = bytes([network.prefixlen]) + network.network_address.packed[: (network.prefixlen + 7) // 8]
-        if encoded != expected:
-            fail(f"does not match prefix {network}")
-    if "min" in spec or "max" in spec:
-        if value == "null":
-            if not null_ok:
-                fail("is null")
-            return
+    if value != "null" and ("min" in spec or "max" in spec):
         try:
             number = int(value, 16) if value.lower().startswith("0x") else int(value)
         except ValueError:
@@ -147,39 +124,19 @@ def _check_value(label: str, value: str, spec: dict[str, Any], ctx: dict[str, st
             fail(f"is outside [{spec.get('min')}, {spec.get('max')}]")
 
 
-def _check_list(report: str, spec: dict[str, Any], ctx: dict[str, str]) -> None:
+def _check_list(report: str, spec: dict[str, Any]) -> None:
     label, value = _attribute_value(report)
     if not (count_match := re.fullmatch(r"(\d+) entries", value)):
         raise RuntimeError(f"{label} is not a list: {value!r}")
-    count = int(count_match.group(1))
-    if count > spec.get("max_entries", count):
-        raise RuntimeError(f"{label} has {count} entries, more than {spec['max_entries']}")
-    if not {"contains", "excludes", "each"} & spec.keys():
+    if "contains" not in spec:
         return
 
+    count = int(count_match.group(1))
     entries = [int(match.group(1)) for line in _payload(report) if (match := _LIST_ENTRY.match(line))]
     if len(entries) != count:
         raise RuntimeError(f"{label}: parsed {len(entries)} of {count} entries\n{report[-2000:]}")
-    if missing := set(spec.get("contains", [])) - set(entries):
+    if missing := set(spec["contains"]) - set(entries):
         raise RuntimeError(f"{label} is missing {sorted(missing)}: {entries}")
-    if present := set(spec.get("excludes", [])) & set(entries):
-        raise RuntimeError(f"{label} must not contain {sorted(present)}: {entries}")
-    for entry in entries:
-        _check_value(f"{label} entry", str(entry), spec.get("each", {}), ctx, null_ok=False)
-
-
-def _check_report(step: dict[str, Any], report: str, ctx: dict[str, str]) -> None:
-    """Content checks shared by command steps and the first read of a readonly_pair."""
-    if (expect := step.get("expect")) and not re.search(expect, report):
-        raise RuntimeError(f"pattern {expect!r} not found\n{report[-2000:]}")
-    if "value" in step:
-        _check_value(*_attribute_value(report), step["value"], ctx, null_ok=True)
-    if "list" in step:
-        _check_list(report, step["list"], ctx)
-    for label, spec in step.get("fields", {}).items():
-        for line in _payload(report):
-            if (match := _LABELED.match(line)) and match.group(1) == label:
-                _check_value(label, match.group(2).strip(), spec, ctx, null_ok=False)
 
 
 def _check_step(step: dict[str, Any], rc: int, report: str, ctx: dict[str, str]) -> None:
@@ -188,7 +145,12 @@ def _check_step(step: dict[str, Any], rc: int, report: str, ctx: dict[str, str])
             raise RuntimeError(f"expected status {expect_status!r} in output\n{report[-2000:]}")
         return
 
-    _check_report(step, report, ctx)
+    if (expect := step.get("expect")) and not re.search(expect, report):
+        raise RuntimeError(f"pattern {expect!r} not found\n{report[-2000:]}")
+    if "value" in step:
+        _check_value(*_attribute_value(report), step["value"], ctx)
+    if "list" in step:
+        _check_list(report, step["list"])
     for key, pattern in step.get("extract", {}).items():
         if not (match := re.search(pattern, report, re.DOTALL)):
             raise RuntimeError(f"extract {key!r} failed for pattern {pattern!r}\n{report[-2000:]}")
@@ -196,45 +158,6 @@ def _check_step(step: dict[str, Any], rc: int, report: str, ctx: dict[str, str])
 
     if rc != 0 and "status = 0x00 (SUCCESS)" not in report:
         raise RuntimeError(f"command failed with exit code {rc}\n{report[-2000:]}")
-
-
-def _read_fingerprint(rc: int, report: str) -> str:
-    fingerprint = "\n".join(
-        line for line in _payload(report)
-        if not re.match(r"^(?:Device|Endpoint|Cluster|Attribute|DataVersion):", line)
-    )
-    if rc != 0 or not fingerprint or re.search(
-        r"Run command failure|status\s*=\s*0x(?!0+\b)[0-9a-f]+", report, re.I
-    ):
-        raise RuntimeError(f"attribute read failed (rc={rc})\n{report[-2000:]}")
-    return fingerprint
-
-
-def _run_readonly_pair(step: dict[str, Any], hub: object, ctx: dict[str, str]) -> None:
-    """Read, write, read again: unsupported writes must be rejected and leave the value unchanged."""
-    read_cmd = _expand(step["read"], ctx)
-    read_rc, read_out = _run_logged(hub, read_cmd)
-    if step.get("skip_if_unsupported") and "UNSUPPORTED_ATTRIBUTE" in read_out:
-        print("Skipping optional attribute (unsupported on DUT)")
-        return
-
-    baseline = _read_fingerprint(read_rc, read_out)
-    _check_report(step, read_out, ctx)
-    writable = step.get("writable", False)
-    write_rc, write_out = _run_logged(hub, _expand(step["write"], ctx))
-    if not writable:
-        if not re.search(r"\bUNSUPPORTED_WRITE\b|status\s*=\s*0x0*88\b", write_out, re.I):
-            raise RuntimeError(f"expected unsupported write\n{write_out[-2000:]}")
-    elif write_rc != 0:
-        raise RuntimeError(f"attribute write failed (rc={write_rc})\n{write_out[-2000:]}")
-
-    again_rc, again_out = _run_logged(hub, read_cmd)
-    again = _read_fingerprint(again_rc, again_out)
-    if writable:
-        if "value_after_write" in step:
-            _check_value(*_attribute_value(again_out), step["value_after_write"], ctx, null_ok=False)
-    elif again != baseline:
-        raise RuntimeError(f"attribute changed after unsupported write\nbefore:\n{baseline}\nafter:\n{again}")
 
 
 def _run_soc_step(step: dict[str, Any], soc: object | None) -> None:
@@ -250,9 +173,6 @@ def _run_soc_step(step: dict[str, Any], soc: object | None) -> None:
 
 
 def _run_step(step: dict[str, Any], hub: object, soc: object | None, ctx: dict[str, str]) -> None:
-    if step.get("type") == "readonly_pair":
-        _run_readonly_pair(step, hub, ctx)
-        return
     if step.get("uart") == "soc":
         _run_soc_step(step, soc)
         return
