@@ -18,6 +18,8 @@
 
 constexpr uint32_t PerformanceTestPingMagicNumber = 1729;
 constexpr uint32_t kPingDefaultTimeoutMs          = 1000;
+// Default payload length used by the Matter performance-test shell ping command.
+constexpr uint16_t kPingDefaultPayloadLength      = 32;
 
 void RegisterPerfTestCommands();
 

@@ -30,8 +30,8 @@
 #endif
 
 /**
- * @brief namespace responsible of the business logic around managing the different sensors.
- *        Application implements 2 sensors : Temperature sensor and Humidity sensor
+ * @brief Namespace for temperature and humidity sensor business logic.
+ *        The code-size sample app exposes two sensors: temperature and humidity.
  */
 namespace SensorManager {
 

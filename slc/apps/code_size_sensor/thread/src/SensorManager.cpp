@@ -49,6 +49,7 @@ using namespace chip::Protocols::InteractionModel;
 
 namespace {
 
+// Temperature and humidity sensor Matter endpoints for the code-size sample app.
 constexpr EndpointId kTemperatureSensorEndpoint = 2;
 constexpr EndpointId kHumiditySensorEndpoint    = 3;
 
