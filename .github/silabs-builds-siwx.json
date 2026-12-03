@@ -42,6 +42,11 @@
             {
                 "boards": ["brd4338a"],
                 "arguments": ["--output_suffix nolto", "--without_app matter_shell,matter_qr_code,matter_lcd"]
+            },
+            {
+                "boards": ["brd4342a"],
+                "arguments": ["--output_suffix ota-2",
+                              "'--configuration CHIP_DEVICE_CONFIG_DEVICE_SOFTWARE_VERSION:2,CHIP_DEVICE_CONFIG_DEVICE_SOFTWARE_VERSION_STRING:\"2\"'"]
             }
         ],
         "lock_app": [
@@ -66,6 +71,11 @@
             {
                 "boards": ["brd4338a"],
                 "arguments": ["--output_suffix peripherals-icd-copy-sources","--with_app matter_peripherals_917soc,matter_icd_core", "--without_app matter_log_rtt", "--copy-sources"]
+            },
+            {
+                "boards": ["brd4338a"],
+                "arguments": ["--output_suffix peripherals-ota-2","--with_app matter_peripherals_917soc", "--without_app matter_log_rtt",
+                              "'--configuration CHIP_DEVICE_CONFIG_DEVICE_SOFTWARE_VERSION:2,CHIP_DEVICE_CONFIG_DEVICE_SOFTWARE_VERSION_STRING:\"2\"'"]
             }
         ]
     },
