@@ -1,0 +1,23 @@
+id: matter_ble_inaccurate_lfclk_em2
+label: BLE Inaccurate LFCLK in EM2
+description: >
+  Forces SL_BT_CONFIG_FLAGS to include SL_BT_CONFIG_FLAG_INACCURATE_LFCLK_EM2 so the
+  Bluetooth controller enables SL_BTCTRL_CONFIG_FLAG_USE_INACCURATE_SLEEP_CLOCK.
+  Use for Series 3 DMP power tests (for example EM1DIV16) where LFRCO runs in default
+  precision while BLE connection features remain enabled.
+package: matter
+category: Platform|Low-power
+quality: production
+metadata:
+  sbom:
+    license: Zlib
+provides:
+  - name: matter_ble_inaccurate_lfclk_em2
+requires:
+  - name: bluetooth_stack
+config_file:
+  - path: slc/config/sl_bluetooth_config_matter_inaccurate_lfclk_em2.h
+    override:
+      component: bluetooth_stack
+      file_id: sl_bluetooth_config
+      vendor: silabs
