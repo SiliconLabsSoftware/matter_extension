@@ -373,14 +373,14 @@ pipeline
                 }
             }
         }
-        stage('Trigger SQA Zephyr Pipelines')
+        stage('Trigger SQA Pipelines')
         {
             when {
                 expression { env.BRANCH_NAME.startsWith("release_") }
             }
             steps {
                 script {
-                    pipelineFunctions.trigger_sqa_zephyr_pipelines()
+                    pipelineFunctions.trigger_sqa_pipelines()
                 }
             }
         }

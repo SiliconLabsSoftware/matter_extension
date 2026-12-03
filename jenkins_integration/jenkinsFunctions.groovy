@@ -517,23 +517,23 @@ def parse_test_results_failures(output) {
     }
     return [failedTests: failedTests, failedCount: failedCount]
 }
-def trigger_sqa_zephyr_pipelines()
+def trigger_sqa_pipelines()
 {
     if(sqaFunctions.isProductionJenkinsServer())
     {
-        def zephyr_list = ['feature-thread', 'feature-wifi']
+        def sqa_pipelines_list = ['feature-thread', 'feature-wifi', 'smoke-thread', 'smoke-wifi']
         def errorOccurred = false
         try{
             sshagent(['svc_gsdk-ssh']) {
                 if (!fileExists('sqa-pipelines')) {
                     sh 'git clone ssh://git@stash.silabs.com/wmn_sqa/sqa-pipelines.git'
                 }
-                zephyr_list.each { zephyr_type ->
+                sqa_pipelines_list.each { matter_sqa_type ->
                     dir('sqa-pipelines') {
                         try{
-                            sqaFunctions.commitToMatterSqaPipelines(zephyr_type, "${env.BRANCH_NAME}", "${env.BUILD_NUMBER}")
+                            sqaFunctions.commitToMatterSqaPipelines(matter_sqa_type, "${env.BRANCH_NAME}", "${env.BUILD_NUMBER}")
                         } catch (e) {
-                            unstable("Error when triggering ${zephyr_type}: ${e.message}")
+                            unstable("Error when triggering ${matter_sqa_type}: ${e.message}")
                             errorOccurred = true
                         }
                     }
