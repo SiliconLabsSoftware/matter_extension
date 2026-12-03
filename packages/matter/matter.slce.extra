@@ -98,6 +98,7 @@ components:
   - matter_ble_side_channel
   - matter_boolean_state
   - matter_boolean_state_configuration
+  - matter_bootloader_gpio_apply_time
   - matter_bridged_device_basic_information
   - matter_buttons
   - matter_camera_av_settings_user_level_management
@@ -688,6 +689,7 @@ extra_files:
   - slc/component/matter-platform/bluetooth/matter_gatt_static.slcc
   - slc/component/matter-platform/bluetooth/matter_internal_ble_side_channel.slcc
   - slc/component/matter-platform/bluetooth/matter_wifi_ble.slcc
+  - slc/component/matter-platform/bootloader/matter_bootloader_gpio_apply_time.slcc
   - slc/component/matter-platform/buttons/matter_buttons.slcc
   - slc/component/matter-platform/config/matter_includes.slcc
   - slc/component/matter-platform/cpc/matter_cpc.slcc
@@ -705,6 +707,7 @@ extra_files:
   - slc/component/matter-platform/logging/matter_log_rtt.slcc
   - slc/component/matter-platform/logging/matter_log_uart.slcc
   - slc/component/matter-platform/logging/stack_monitoring.slcc
+  - slc/component/matter-platform/low-power/matter_ble_inaccurate_lfclk_em2.slcc
   - slc/component/matter-platform/low-power/matter_em4.slcc
   - slc/component/matter-platform/low-power/matter_icd_checkin_sender.slcc
   - slc/component/matter-platform/low-power/matter_icd_core.slcc

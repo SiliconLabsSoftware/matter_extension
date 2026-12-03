@@ -1,0 +1,31 @@
+id: matter_bootloader_gpio_apply_time
+label: Bootloader GPIO OTA apply time markers
+description: >
+  Series 3 bootloader GPIO timing markers for Matter boot-metrics OTA apply-time tests
+  (test_tc_ota_apply_time). Drives a GPIO (default PD2) high at bootloader entry and low
+  before the bootloader resets into the application. Implemented with linker --wrap of
+  btl_init() and reset_resetWithReason(), so the SDK btl_main.c is not forked.
+  Add to the bootloader build only, e.g. --with_bootloader matter_bootloader_gpio_apply_time.
+package: matter
+category: Platform|Bootloader
+quality: production
+metadata:
+  sbom:
+    license: Zlib
+requires:
+  - name: btl_core
+  - name: hal_gpio
+provides:
+  - name: matter_bootloader_gpio_apply_time
+source:
+  - path: slc/bootloader/btl_matter_gpio_apply_time.c
+config_file:
+  - path: slc/config/btl_matter_gpio_apply_time_cfg.h
+    file_id: btl_matter_gpio_apply_time_config
+toolchain_settings:
+  - option: gcc_linker_option
+    value: -Wl,--wrap=btl_init -Wl,--wrap=reset_resetWithReason
+  - option: llvm_linker_option
+    value: -Wl,--wrap=btl_init -Wl,--wrap=reset_resetWithReason
+ui_hints:
+  visibility: never

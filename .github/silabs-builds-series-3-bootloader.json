@@ -4,6 +4,10 @@
             {
                 "boards": ["brd4407a"],
                 "arguments": ["--output_suffix btl_lockbit_override","--with_bootloader btl_lockbit_override"]
+            },
+            {
+                "boards": ["brd4407a"],
+                "arguments": ["--output_suffix gpio_apply_time","--with_bootloader btl_lockbit_override,matter_bootloader_gpio_apply_time"]
             }
         ]
     },
@@ -12,6 +16,10 @@
             {
                 "boards": ["brd1019a,SIMG301M113WIH", "brd2719a", "brd4407a", "brd4408a"],
                 "arguments": ["--output_suffix btl_lockbit_override","--with_bootloader btl_lockbit_override"]
+            },
+            {
+                "boards": ["brd1019a,SIMG301M113WIH", "brd4407a"],
+                "arguments": ["--output_suffix gpio_apply_time","--with_bootloader btl_lockbit_override,matter_bootloader_gpio_apply_time"]
             }
         ]
     }
