@@ -120,7 +120,7 @@ jobs:
         if: steps.should_trigger.outputs.should_trigger == 'true'
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ vars.SILABSSW_MATTER_CI_BOT_CLIENT_ID }}
+          client-id: ${{ vars.SILABSSW_MATTER_CI_BOT_APP_ID }}
           private-key: ${{ secrets.SILABSSW_MATTER_CI_BOT_APP_PRIVATE_KEY }}
           permission-actions: write
 
