@@ -413,11 +413,14 @@ extra_files:
   - renode_integration/guest/rootfs-overlay/etc/init.d/S99matter-services
   - renode_integration/guest/rootfs-overlay/usr/bin/chip-tool
   - renode_integration/guest/rootfs-overlay/usr/bin/matter-thread-init
+  - renode_integration/harness/demo_config.py
+  - renode_integration/harness/demo_flows.yaml
+  - renode_integration/harness/demo_runner.py
+  - renode_integration/harness/demo_test.py
   - renode_integration/harness/generate_checkpoint.py
   - renode_integration/harness/matter_sim.py
   - renode_integration/harness/requirements.txt
   - renode_integration/harness/smoke_test_checkpoint.py
-  - renode_integration/resc/matter-sim.resc
   - renode_integration/scripts/assemble_bundle.py
   - renode_integration/scripts/build_rcps.py
   - renode_integration/scripts/build_renode.py
