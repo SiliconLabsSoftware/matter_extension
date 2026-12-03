@@ -88,4 +88,4 @@ light_switch_app:
       expect: '(?m)^Done\r?$'
     - command: chip-tool onoff read on-off 102 1
       value: {not_equals: '{onoff_before}'}
-      retries: 30
+      retries: 3
