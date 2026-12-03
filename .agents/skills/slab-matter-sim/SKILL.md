@@ -40,15 +40,17 @@ Enter this section only after an explicit commissioning request and a confirmed 
 
 Work from the Matter extension repository root. Resolve the built Thread application ELF for the matched app and board from the request or build context. Ask for the ELF if it is missing.
 
-Use Python 3.11+ and the host prerequisites in the [Renode Quickstart](../../../renode_integration/README.md#quickstart). Check that the following are present under `renode_integration/out/bundle`:
+Check whether `renode_integration/out` exists before fetching anything. **If it exists, skip the bundle fetch**. Only if `renode_integration/out` is absent, run `python3 renode_integration/scripts/fetch_bundle.py`. Add `--pr <number>` to that fetch when the user specifies PR artifacts.
+
+Use Python 3.11+ and the host prerequisites in the [Renode Quickstart](../../../renode_integration/README.md#quickstart). Verify the following under `renode_integration/out/bundle` before launch:
 
 - Executable `renode/renode`
 - File `linux-booted-thread.save`
 - Directory `test_lib`
 
-If any are missing, run `python3 renode_integration/scripts/fetch_bundle.py` and recheck. Add `--pr <number>` when the user specifies PR artifacts. If the fetch succeeds and required files are still missing, report the missing paths and whether the fetcher found a host runtime. Refer to the [troubleshooting guide](../../../renode_integration/README.md#troubleshooting) before attempting launch.
+If any are missing, stop and report the missing paths. Missing files inside an existing output directory do not trigger a fetch. See the [troubleshooting guide](../../../renode_integration/README.md#troubleshooting).
 
-If the fetcher reports a missing common artifact, it may have suppressed the registry error. Use `oras manifest fetch <package>:<tag>` with the GHCR package in `renode_integration/sim-manifest.json` and a common tag from the error to see the registry response. If GHCR requires authentication, ask the user to authenticate locally with `oras login ghcr.io` per the troubleshooting guide, then retry after they confirm.
+If a fetch reports a missing common artifact, it may have suppressed the registry error. Use `oras manifest fetch <package>:<tag>` with the GHCR package in `renode_integration/sim-manifest.json` and a common tag from the error to see the registry response. If GHCR requires authentication, ask the user to authenticate locally with `oras login ghcr.io` per the troubleshooting guide. Recheck the output directory before any retry.
 
 Use an existing suitable Python environment or create a virtual environment if dependencies need installing. Check for the packages in the harness requirements and the bundled `test_lib`. Install missing dependencies using the same interpreter that will run the harness:
 
@@ -59,15 +61,18 @@ python3 -m pip install --no-deps -e renode_integration/out/bundle/test_lib
 
 ## Commission and control
 
-Use `--interactive` only with the validated app’s ELF and its matched board. Start the following command for the explicit commissioning request in a persistent terminal that accepts input across tool calls. Substitute the selected Python interpreter and quote the ELF path.
+Use [session.py](scripts/session.py) from the repository root with the harness Python environment. After target validation and setup, run:
 
 ```sh
-python3 -u renode_integration/harness/renode_test.py \
-  --board <board> --matter-elf "<path-to-elf>" --interactive
+python3 .agents/skills/slab-matter-sim/scripts/session.py commission --board <matched-board> --elf "<path-to-elf>"
 ```
 
-The harness uses the simulated hub's active Thread dataset to pair over BLE. Allow for the harness's commissioning timeout and wait for both `Device commissioned` and `hub>` before recording node `101`. If commissioning fails, report the harness error and wait for an explicit retry request.
+The wrapper starts a dedicated session, calls the harness's single-device commissioning helper, and returns as soon as pairing succeeds or fails. Use the app name during matrix validation and ELF selection only. Run the commissioning command in the agent’s visible terminal with live output enabled. The wrapper streams the harness log to stdout while it waits for the pairing result. Report the result, the commissioning evidence printed by the wrapper, and the full session log path. Save the returned session socket path and node ID for follow-ups. On failure, report the error and wait for an explicit retry request.
 
-For a requested control action, send `chip-tool` commands to the same `hub>` prompt. Use guest help (`chip-tool <cluster> <command> -h`) to discover unfamiliar arguments. Send one command at a time, read the guest UART output and its `__RC=<status>` line, and wait for the prompt before sending the next command. Help can return a nonzero status while still printing usage.
+For every control request, use the same interpreter and wrapper. Pass the saved session path after the subcommand. The wrapper owns the guest UART and waits for each guest command's return code. Use this interface for all commands across turns. No terminal attachment, TCP console, sleep interval, or log polling is needed.
 
-Keep the terminal session and node ID in context for follow-up requests. Send `exit` at `hub>` when the user asks to close the session. Clear the session reference when the process ends.
+1. Discover commands in the running guest. Use `chip-tool <session> -h` for available clusters, `chip-tool <session> <cluster> -h` for available commands, and `chip-tool <session> <cluster> <command> -h` for its arguments before execution. Inspect usage even if help returns nonzero.
+2. Run the single command that expresses the user's intent. For “toggle the light,” if guest help lists `onoff toggle` and confirms its arguments, run `chip-tool <session> onoff toggle <node> <endpoint>` once. A read followed by an on/off write can race another controller. If the requested action has no direct command, explain that before attempting a substitute.
+3. Report the guest result and retain the session. If the connection is lost before a result arrives, report the outcome as unknown and avoid replaying the action.
+
+Only on a request to close, run `python3 .agents/skills/slab-matter-sim/scripts/session.py close <session>`. Clear the saved handle when the session ends.
