@@ -8,7 +8,7 @@ on:
     - cron: "5 0 * * 5"
 
 permissions:
-  actions: write
+  actions: read
   contents: read
 
 jobs:
@@ -114,10 +114,20 @@ jobs:
           echo "should_trigger=true" >> "$GITHUB_OUTPUT"
           echo "reason=ok" >> "$GITHUB_OUTPUT"
 
+      # Use the CI app so the dispatched build can trigger downstream workflow_run listeners.
+      - name: Create dispatch token
+        id: dispatch_token
+        if: steps.should_trigger.outputs.should_trigger == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SILABSSW_MATTER_CI_BOT_APP_ID }}
+          private-key: ${{ secrets.SILABSSW_MATTER_CI_BOT_APP_PRIVATE_KEY }}
+          permission-actions: write
+
       - name: Trigger Dev Apps Build on ${{ matrix.branch }}
         if: steps.should_trigger.outputs.should_trigger == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.dispatch_token.outputs.token }}
           BRANCH: ${{ matrix.branch }}
           BUILD_TYPE: "full"
         run: |
