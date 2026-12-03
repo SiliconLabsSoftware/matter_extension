@@ -18,6 +18,13 @@
             {
                 "boards": ["brd4407a"],
                 "arguments": ["--output_suffix sequential-copy-sources","--with_app matter_zigbee_sequential", "--copy-sources"]
+            },
+            {
+                "boards": ["brd4407a", "brd1019a,SIMG301M113WIH"],
+                "arguments": ["--output_suffix cmp-concurrent-high-bw-phy-em1",
+                              "'--configuration SL_HDR_PHY_MAX_PACKET_SIZE:2045'",
+                              "--with_app matter_ble_inaccurate_lfclk_em2,matter_no_debug,matter_zigbee_concurrent,zigbee_high_datarate_phy,sl_rail_util_ieee802154_rx_duty_cycling",
+                              "--without_app matter_shell,matter_qr_code,matter_lcd,matter_thread_cli,matter_default_lcd_config,matter_uart,matter_log_uart,zigbee_zcl_cli,zigbee_core_cli,zigbee_green_power_client_cli"]
             }
         ],
         "thermostat": [
@@ -238,7 +245,7 @@
                 "boards": ["brd4407a", "brd1019a,SIMG301M113WIH"],
                 "arguments": ["--output_suffix cmp-concurrent-high-bw-phy-em1",
                               "'--configuration SL_HDR_PHY_MAX_PACKET_SIZE:2045'",
-                              "--with_app matter_zigbee_concurrent,zigbee_high_datarate_phy,sl_rail_util_ieee802154_rx_duty_cycling",
+                              "--with_app matter_ble_inaccurate_lfclk_em2,matter_no_debug,matter_zigbee_concurrent,zigbee_high_datarate_phy,sl_rail_util_ieee802154_rx_duty_cycling",
                               "--without_app matter_shell,matter_qr_code,matter_lcd,matter_thread_cli,matter_default_lcd_config,matter_uart,matter_log_uart,zigbee_zcl_cli,zigbee_core_cli,zigbee_green_power_client_cli"]
             },
             {
