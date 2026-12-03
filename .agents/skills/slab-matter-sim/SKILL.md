@@ -1,23 +1,39 @@
 ---
 name: slab-matter-sim
-description: Commission and control a simulated Silicon Labs Matter-over-Thread device in Renode. Use for pairing or chip-tool control of a Renode Matter device. Simulation supports Thread only.
+description: Commission and control simulated Matter-over-Thread devices in Renode. Stop before setup for Matter over Wi-Fi, an unlisted app, an unlisted board, or a pair outside the current demo matrix.
 ---
 
 # Matter over Thread in Renode
 
+## Validate the requested target before setup
+
+**Simulation supports only Matter over Thread.** If the request specifies Matter over Wi-Fi or another unsupported protocol, explain the limitation and stop before setup, even if the app and board are listed. For Thread requests, finish the read-only app and board checks below before starting setup.
+
+During validation, limit file reads and searches to the two matrix sources below. Use the app and board supplied in the request or already established in the conversation. Normalize spelling only (for example, spaces to underscores in an app ID). Ask the user if an identifier or protocol is ambiguous.
+
+1. Look for the requested app among the **top-level keys** of [demo_flows.yaml](../../../renode_integration/harness/demo_flows.yaml). Zero matching keys ends the request immediately. SDK examples, cluster definitions, and build artifacts cannot establish demo coverage.
+2. Look for the **exact requested board ID** in the `board` field of `DEMO_TARGETS` in [renode_config.py](../../../renode_integration/harness/renode_config.py). Zero matching boards ends the request immediately, even when the app key matched. Reply that the requested board is outside the Renode demo matrix. Do not inspect or fetch a bundle to search for a platform REPL, check whether firmware could build, or use an ELF from another board.
+3. Once both identifiers match, confirm they form a single-device entry in `matrix_include()`. An app with an `extra_app` requires a companion device.
+
+Apply the first matching rule:
+
+1. **Requested app absent, even on a listed board:** Report the unsupported app and end the request.
+2. **Requested board absent, even for a listed app:** Report the unsupported board and end the request.
+3. **Exact single-device row missing or unverified:** Report the missing match or ask for the missing identifier, then wait.
+4. **Exact single-device row confirmed:** Proceed with the requested commissioning.
+
+For any stop outcome, the next action is a reply to the user. Do not check or fetch the bundle, locate or build an ELF, or try another commissioning path. The matrix defines this skill’s support boundary for every harness mode, including `--interactive`. Even if a custom ELF might run, wait for the user to choose a supported target before setup.
+
 ## Select the target and action
 
 - Use this skill when the user identifies a Renode or simulated device or refers to an established Renode session. Physical devices on the Raspberry Pi Matter Hub use `slab-matter-hub`. If the target is unclear, ask whether it is physical or simulated before setup. A board name or an ELF can apply to either.
-- If the user requests simulated Wi-Fi, explain that Renode supports Matter over Thread for this workflow and stop before setup.
 - Commission only when the user explicitly asks to commission or pair. A launch-only request is outside this workflow. For a control request, use the commissioned session already established for that target. If none is available, explain that commissioning is required and wait for the user to request it.
 
 ## Prepare for commissioning
 
-Work from the Matter extension repository root. Resolve the built Thread application ELF and its matching board from the request or build context. Ask for any missing input before starting a session.
+Enter this section only after an explicit commissioning request and a confirmed matrix match for the requested single-device app and board. State the matched IDs before checking the bundle, fetching artifacts, installing dependencies, building, or launching Renode.
 
-Official support is limited to app and board combinations in the [Renode demo test matrix](../../../renode_integration/harness/renode_config.py). Before checking the bundle or launching Renode, match the requested app and board to a row from `matrix_include()`. It takes its apps from [demo_flows.yaml](../../../renode_integration/harness/demo_flows.yaml) and its boards from `DEMO_TARGETS`.
-
-If there is no matching row, tell the user which app or board falls outside official support and stop before fetching or commissioning. If the app is in the matrix, offer a supported board for that app. If the app is absent, offer a supported app and board combination, keeping the requested board if the matrix covers it. Wait for the user to choose a supported target. For a matrix entry with an `extra-app`, official coverage applies to the demo configuration with both apps.
+Work from the Matter extension repository root. Resolve the built Thread application ELF for the matched app and board from the request or build context. Ask for the ELF if it is missing.
 
 Use Python 3.11+ and the host prerequisites in the [Renode Quickstart](../../../renode_integration/README.md#quickstart). Check that the following are present under `renode_integration/out/bundle`:
 
@@ -38,7 +54,7 @@ python3 -m pip install --no-deps -e renode_integration/out/bundle/test_lib
 
 ## Commission and control
 
-Start the following command only for the explicit commissioning request. Use a persistent terminal that accepts input across tool calls. Substitute the selected Python interpreter and quote the ELF path.
+Use `--interactive` only with the validated app’s ELF and its matched board. Start the following command for the explicit commissioning request in a persistent terminal that accepts input across tool calls. Substitute the selected Python interpreter and quote the ELF path.
 
 ```sh
 python3 -u renode_integration/harness/renode_test.py \
