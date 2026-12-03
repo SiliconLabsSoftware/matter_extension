@@ -1,9 +1,19 @@
 ---
 name: slab-matter-sim
-description: Commission and control simulated Matter-over-Thread devices in Renode. Stop before setup for Matter over Wi-Fi, an unlisted app, an unlisted board, or a pair outside the current demo matrix.
+description: Commission and control simulated Matter-over-Thread devices in Renode. If a commissioning request leaves physical hardware versus simulation unclear, ask the user before any discovery or setup. Renode supports only Thread targets in the current demo matrix.
 ---
 
 # Matter over Thread in Renode
+
+## Resolve physical hardware versus simulation first
+
+Use the user's request and the conversation about this device to identify the intended environment. A board ID, app name, or firmware ELF can describe either environment.
+
+- **Ambiguous:** Ask “Do you want to commission this app on physical hardware or in the Renode simulator?” and wait for the answer. This question is the entire next action. Project discovery, matrix checks, bundle fetches, and hub connections all wait until the user chooses.
+- **Physical hardware:** Use the physical commissioning workflow (`slab-matter-hub` for a Raspberry Pi Matter Hub).
+- **Renode:** Continue below when the user requests simulation or refers to an already established Renode target.
+
+Commission only when the user explicitly asks to commission or pair. A launch-only request is outside this workflow. For a control request, use the commissioned session already established for that target. If none is available, explain that commissioning is required and wait for the user to request it.
 
 ## Validate the requested target before setup
 
@@ -23,11 +33,6 @@ Apply the first matching rule:
 4. **Exact single-device row confirmed:** Proceed with the requested commissioning.
 
 For any stop outcome, the next action is a reply to the user. Do not check or fetch the bundle, locate or build an ELF, or try another commissioning path. The matrix defines this skill’s support boundary for every harness mode, including `--interactive`. Even if a custom ELF might run, wait for the user to choose a supported target before setup.
-
-## Select the target and action
-
-- Use this skill when the user identifies a Renode or simulated device or refers to an established Renode session. Physical devices on the Raspberry Pi Matter Hub use `slab-matter-hub`. If the target is unclear, ask whether it is physical or simulated before setup. A board name or an ELF can apply to either.
-- Commission only when the user explicitly asks to commission or pair. A launch-only request is outside this workflow. For a control request, use the commissioned session already established for that target. If none is available, explain that commissioning is required and wait for the user to request it.
 
 ## Prepare for commissioning
 
