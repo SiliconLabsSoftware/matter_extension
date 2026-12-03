@@ -1,7 +1,9 @@
 """Commission and control a simulated Matter-over-Thread device in Renode."""
 import argparse
 import json
+import os
 from pathlib import Path
+from queue import Full, Queue
 import select
 import shlex
 import socket
@@ -9,7 +11,8 @@ import subprocess
 import sys
 import tempfile
 from contextlib import ExitStack, redirect_stdout
-from threading import Lock
+from threading import Lock, Thread
+from uuid import uuid4
 
 HARNESS = Path(__file__).resolve().parents[4] / "renode_integration/harness"
 
@@ -57,14 +60,40 @@ class CommandLog:
             self.conn = None
 
 
+def write_progress(messages):
+    # A pipe owned by the caller can block indefinitely. Only this daemon
+    # writes to it. It bypasses Python's buffered stderr lock during shutdown.
+    try:
+        while (text := messages.get()) is not None:
+            data = memoryview(text.encode(sys.stderr.encoding or "utf-8", errors="replace"))
+            while data:
+                data = data[os.write(2, data):]
+    except OSError:
+        return
+
+
 def command_result(conn):
-    with conn.makefile("rb") as stream:
-        while True:
-            status, output = read_message(stream)
-            if status is not None:
-                return status, output
-            sys.stderr.write(output)
-            sys.stderr.flush()
+    progress = Queue(maxsize=256)
+    writer = Thread(target=write_progress, args=(progress,), daemon=True)
+    writer.start()
+    try:
+        with conn.makefile("rb") as stream:
+            while True:
+                status, output = read_message(stream)
+                if status is not None:
+                    return status, output
+                try:
+                    progress.put_nowait(output)
+                except Full:
+                    pass  # The full trace is already in the worker's log.
+    finally:
+        # Give a draining terminal time to display the last progress lines.
+        # Never wait indefinitely for a reader of optional progress output.
+        try:
+            progress.put_nowait(None)
+        except Full:
+            pass
+        writer.join(timeout=0.1)
 
 
 def reply_to_client(conn, rc, message):
@@ -73,6 +102,17 @@ def reply_to_client(conn, rc, message):
     except OSError:
         # The caller may have disconnected while the guest was executing.
         pass
+
+
+def wait_for_shell_after_error(hub):
+    import test_lib
+    from renode_runner import STEP_TIMEOUT_S
+
+    # A late __RC from the previous command must never satisfy the next wait.
+    marker = f"__SHELL_READY_{uuid4().hex}"
+    test_lib.write_line(hub, f"echo {marker}")
+    if not test_lib.wait_for(hub, rf"^{marker}\r?$", timeout=STEP_TIMEOUT_S, endline=True):
+        raise RuntimeError("Missing shell readiness marker")
 
 
 def serve(path, board, elf):
@@ -94,6 +134,7 @@ def serve(path, board, elf):
                     _attach_and_commission(sim, hub, board, Path(elf).resolve(), NODE_ID)
                     reply(startup, 0, f"Commissioned node {NODE_ID}. Session: {path}")
                     startup.close()
+                    needs_shell_sync = False
                     while True:
                         conn, _ = listener.accept()
                         recipient = clients.enter_context(conn)
@@ -112,7 +153,16 @@ def serve(path, board, elf):
                             command_log = CommandLog(conn)
                             try:
                                 with redirect_stdout(command_log):
+                                    if needs_shell_sync:
+                                        wait_for_shell_after_error(hub)
+                                        needs_shell_sync = False
                                     rc, report = _run_logged(hub, shlex.join(["chip-tool", *args]))
+                            except Exception as exc:
+                                if needs_shell_sync:
+                                    rc, report = 1, f"Hub shell unavailable. Command was not sent: {exc}"
+                                else:
+                                    rc, report = 1, f"Command outcome unknown: {exc}"
+                                needs_shell_sync = True
                             finally:
                                 command_log.detach()
                             reply_to_client(conn, rc, report)
