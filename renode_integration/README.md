@@ -3,7 +3,7 @@
 Use Renode to commission and control a simulated Matter-over-Thread device.
 The simulation includes a Linux Matter hub with OTBR, BlueZ, and `chip-tool`,
 plus separate Thread and Bluetooth LE radio co-processors (RCPs). The harness
-loads the hub and RCPs from a checkpoint and attaches your simulated Matter SoC.
+loads the Matter hub and RCPs from a checkpoint and attaches your simulated Matter SoC.
 
 ## Quickstart
 
@@ -12,9 +12,9 @@ Published runtimes are available for Linux x86-64 (including WSL2 on x86-64)
 and Apple Silicon macOS. If you need a different or modified runtime, see
 [Build a local Renode runtime](#build-a-local-renode-runtime).
 
-Bring a Matter application ELF from a local build or a **Build Dev apps**
+Bring a Matter SoC application ELF from a local build or a **Build Dev apps**
 artifact. Use an ELF built for the board you pass to `--board`. The examples
-below use a Thread lighting app built for `brd4187c`. MG24, MG26, and SixG301
+below use a Matter-over-Thread lighting app built for `brd4187c`. MG24, MG26, and SixG301
 boards have been exercised in this simulation.
 
 From the repository root, fetch the published artifacts and install the
@@ -42,8 +42,8 @@ Run the lighting demo from the repository root:
 ```
 
 The harness loads `linux-booted-thread.save`, commissions the device as node
-**101**, runs the lighting commands from [`demo_flows.yaml`](harness/demo_flows.yaml),
-and exits. The log includes tagged hub and SoC UART output
+**101**, runs the lighting_app commands from [`demo_flows.yaml`](harness/demo_flows.yaml),
+and exits. The log includes Matter hub and Matter SoC UART output
 (`[matter_hub]:[CLI]:` and `[matter_soc]:[CLI]:`).
 
 ## Control the simulated device
@@ -72,7 +72,7 @@ A failed command is reported and returns you to the prompt. Use `exit`, `quit`,
 Ctrl-D, or Ctrl-C to close the session. State persists for the session. A new
 invocation starts a fresh simulation and commissions the device again.
 
-During an interactive or manual provisioning session, attach to the hub with
+During an interactive or manual provisioning session, connect to the Matter hub with
 `nc localhost 4540` or the Matter SoC with `nc localhost 3452`.
 
 Use `--app` with `--interactive` to select an app-specific setup. For the light
@@ -93,7 +93,7 @@ to run that app's predefined demo flow and exit.
 
 ## Run sanity tests locally
 
-Use the `brd4187c` lighting app to commission the device and run the full suite.
+The following example uses `brd4187c` lighting app to commission the device and run the full suite.
 The optional `--save` keeps the commissioned checkpoint for later runs.
 
 ```sh
@@ -124,7 +124,7 @@ To reuse the commissioned checkpoint, pass it with the selected test names:
 ```
 
 With no test names, `--sanity-test` runs the full suite. Each post-commission
-test starts from the commissioned checkpoint. A multi-test run reports each
+test starts from the already commissioned checkpoint. A multi-test run reports each
 result, continues past failures, and exits nonzero if any test fails. To
 commission and save the checkpoint alone, use `--sanity-commission --save PATH`
 with the matching ELF and board.
