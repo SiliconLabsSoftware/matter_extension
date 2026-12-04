@@ -1,0 +1,60 @@
+name: Renode Artifacts Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Which GHCR packages to delete"
+        required: true
+        type: choice
+        options:
+          - pr
+          - stale-runtime
+        default: stale-runtime
+      pr_number:
+        description: "Pull request number (required when mode is pr)"
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      mode:
+        description: "pr or stale-runtime"
+        required: true
+        type: string
+      pr_number:
+        description: "Pull request number when mode is pr"
+        required: false
+        type: string
+  pull_request:
+    types:
+      - closed
+    branches:
+      - main
+      - release_*
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  cleanup:
+    name: Delete Renode bundle versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Delete bundle versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLEANUP_MODE: ${{ inputs.mode || 'pr' }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
+        run: |
+          case "$CLEANUP_MODE" in
+            pr) ./renode_integration/scripts/delete_bundle_versions.py --pr "$PR_NUMBER" ;;
+            stale-runtime) ./renode_integration/scripts/delete_bundle_versions.py --stale-runtime ;;
+            *) echo "Unknown cleanup mode: $CLEANUP_MODE" >&2; exit 1 ;;
+          esac
