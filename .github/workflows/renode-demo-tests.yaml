@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows:
       - "Build Dev apps"
-      # - "Packages Validation" TODO: enable after release_2.10 merge back to main
+      - "Packages Validation"
     branches:
       # - main TODO: enable after release_2.10 merge back to main
       - "release_*"
