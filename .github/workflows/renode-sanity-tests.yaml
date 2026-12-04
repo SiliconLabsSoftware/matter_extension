@@ -1,0 +1,105 @@
+name: Renode Sanity Tests
+
+on:
+  workflow_call:
+    inputs:
+      build-type:
+        required: true
+        type: string
+      run-id:
+        description: Workflow run id that produced renode-demo ELFs
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+  packages: read
+
+env:
+  BOARD: brd4187c
+  EXAMPLE_APP: lighting_app
+  PLATFORM: mg24
+  CHECKPOINT: renode_integration/out/commissioned.save
+
+jobs:
+  commission:
+    name: Commission brd4187c lighting
+    outputs:
+      checkpoint-ready: ${{ steps.checkpoint.outcome == 'success' }}
+      include: ${{ steps.matrix.outputs.include }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Download lighting ELF
+        uses: actions/download-artifact@v7
+        with:
+          name: renode-demo-${{ inputs.build-type }}-${{ env.EXAMPLE_APP }}-${{ env.PLATFORM }}
+          run-id: ${{ inputs.run-id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: matter-elf
+
+      - uses: ./.github/actions/renode-setup
+        id: setup
+        with:
+          example-app: ${{ env.EXAMPLE_APP }}
+          board: ${{ env.BOARD }}
+
+      - name: Configure sanity job matrix
+        id: matrix
+        run: ./renode_integration/harness/renode_config.py --sanity-matrix
+
+      - name: Run sanity commission
+        run: |
+          ./renode_integration/harness/renode_test.py \
+            --sanity-commission \
+            --board "${{ env.BOARD }}" \
+            --matter-elf "${{ steps.setup.outputs.matter_elf_path }}" \
+            --save "${{ env.CHECKPOINT }}"
+
+      - name: Upload commissioned checkpoint
+        id: checkpoint
+        uses: actions/upload-artifact@v7
+        with:
+          name: renode-sanity-commissioned-checkpoint
+          path: ${{ env.CHECKPOINT }}
+          retention-days: 1
+          if-no-files-found: error
+
+  sanity:
+    name: ${{ matrix.sanity-test }}
+    needs: commission
+    if: needs.commission.outputs.checkpoint-ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.commission.outputs.include) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Download commissioned checkpoint
+        uses: actions/download-artifact@v7
+        with:
+          name: renode-sanity-commissioned-checkpoint
+          path: renode_integration/out
+
+      - uses: ./.github/actions/renode-setup
+
+      - name: Run sanity test
+        run: |
+          ./renode_integration/harness/renode_test.py \
+            --sanity-test "${{ matrix.sanity-test }}" \
+            --checkpoint "${{ env.CHECKPOINT }}"
