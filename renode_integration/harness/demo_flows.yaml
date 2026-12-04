@@ -1,5 +1,4 @@
-# Post-commission demo steps.
-# Steps: command, optional uart (hub|soc|soc_light), optional expect (regex on UART transcript).
+# Post-commission demo steps. Step keys are documented in renode_runner.py.
 
 air_quality_sensor_app:
   steps:
@@ -76,9 +75,17 @@ light_switch_app:
   light_node: 102
   switch_node: 101
   steps:
+    - command: chip-tool accesscontrol read acl 102 0
+      extract:
+        chip_tool_id: '(?i)Subjects:\s*\d+\s+entries.*?\[1\]:\s*(\d+)'
+    - command: "chip-tool accesscontrol write acl '[{\"fabricIndex\": 1, \"privilege\": 5, \"authMode\": 2, \"subjects\": [{chip_tool_id}], \"targets\": null},{\"fabricIndex\": 1, \"privilege\": 3, \"authMode\": 2, \"subjects\": [101], \"targets\": null}]' 102 0"
     - command: "chip-tool binding write binding '[{\"fabricIndex\": 1, \"node\": 102, \"endpoint\": 1, \"cluster\": 6}]' 101 1"
+    - command: chip-tool onoff read on-off 102 1
+      extract:
+        onoff_before: 'OnOff:\s*(TRUE|FALSE)'
     - command: switch onoff toggle
       uart: soc
       expect: '(?m)^Done\r?$'
     - command: chip-tool onoff read on-off 102 1
-      expect_onoff_change: true
+      value: {not_equals: '{onoff_before}'}
+      retries: 3
