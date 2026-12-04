@@ -10,14 +10,14 @@ on:
         default: false
   pull_request:
     branches:
-      - main
+      # - main TODO: enable after release_2.10 merge back to main
       - release_*
     paths:
       - "renode_integration/guest/**"
       - "renode_integration/scripts/build_rootfs_image.py"
   push:
     branches:
-      - main
+      # - main TODO: enable after release_2.10 merge back to main
       - release_*
     paths:
       - "renode_integration/guest/**"

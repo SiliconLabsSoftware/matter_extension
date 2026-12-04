@@ -21,14 +21,14 @@ on:
         default: ""
   pull_request:
     branches:
-      - main
+      # - main TODO: enable after release_2.10 merge back to main
       - release_*
     paths:
       - "renode_integration/sim-manifest.json"
       - "renode_integration/scripts/build_renode.py"
   push:
     branches:
-      - main
+      # - main TODO: enable after release_2.10 merge back to main
       - release_*
     paths:
       - "renode_integration/sim-manifest.json"

@@ -29,7 +29,7 @@ on:
     types:
       - closed
     branches:
-      - main
+      # - main TODO: enable after release_2.10 merge back to main
       - release_*
 
 permissions:
