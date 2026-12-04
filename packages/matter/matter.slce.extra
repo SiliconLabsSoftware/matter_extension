@@ -392,8 +392,6 @@ extra_files:
   - matter_docs.xml
   - matter_internal.slsdk
   - matter_templates.xml
-  - ota/gbl/cmp_m_ota.gbl
-  - ota/ota/cmp_m_ota.ota
   - packages/.prerelease
   - packages/DEVELOPER_README.md
   - packages/_shared/recipe_support.py
