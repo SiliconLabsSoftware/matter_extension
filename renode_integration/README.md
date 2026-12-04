@@ -3,7 +3,7 @@
 Use Renode to commission and control a simulated Matter-over-Thread device.
 The simulation includes a Linux Matter hub with OTBR, BlueZ, and `chip-tool`,
 plus separate Thread and Bluetooth LE radio co-processors (RCPs). The harness
-loads the Matter hub and RCPs from a checkpoint and attaches your simulated Matter SoC.
+loads the Matter hub and RCPs from a checkpoint and connects with your simulated Matter SoC.
 
 ## Quickstart
 
@@ -69,8 +69,9 @@ hub> exit
 
 The prompt accepts commands that run to completion without additional input.
 A failed command is reported and returns you to the prompt. Use `exit`, `quit`,
-Ctrl-D, or Ctrl-C to close the session. State persists for the session. A new
-invocation starts a fresh simulation and commissions the device again.
+Ctrl-D, or Ctrl-C to stop the harness. Hub commands affect the running simulation
+until you stop, that state is not saved. Each new run starts a fresh simulation
+and commissions the device again.
 
 During an interactive or manual provisioning session, connect to the Matter hub with
 `nc localhost 4540` or the Matter SoC with `nc localhost 3452`.
@@ -88,7 +89,7 @@ the selected board:
   --interactive
 ```
 
-The switch is node **101** and the light is node **102**. Omit `--interactive`
+The switch is NodeID **101** and the light is NodeID **102**. Omit `--interactive`
 to run that app's predefined demo flow and exit.
 
 ## Run sanity tests locally
