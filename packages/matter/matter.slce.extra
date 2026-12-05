@@ -383,20 +383,30 @@ extra_files:
   - renode_integration/guest/dts/zynqmp-matter-linux.dts
   - renode_integration/guest/rootfs-overlay/etc/init.d/S99matter-services
   - renode_integration/guest/rootfs-overlay/usr/bin/chip-tool
+  - renode_integration/guest/rootfs-overlay/usr/bin/matter-provision-mount
   - renode_integration/guest/rootfs-overlay/usr/bin/matter-thread-init
+  - renode_integration/guest/rootfs-overlay/usr/bin/openssl
+  - renode_integration/guest/rootfs-overlay/usr/bin/ot-ctl
+  - renode_integration/guest/rootfs-overlay/usr/bin/provision
+  - renode_integration/harness/demo_flows.yaml
   - renode_integration/harness/generate_checkpoint.py
   - renode_integration/harness/matter_sim.py
+  - renode_integration/harness/renode_config.py
+  - renode_integration/harness/renode_runner.py
+  - renode_integration/harness/renode_test.py
   - renode_integration/harness/requirements.txt
+  - renode_integration/harness/sanity_flows.yaml
   - renode_integration/harness/smoke_test_checkpoint.py
-  - renode_integration/resc/matter-sim-full.resc
-  - renode_integration/resc/matter-sim.resc
   - renode_integration/scripts/assemble_bundle.py
+  - renode_integration/scripts/build_provision_image.py
   - renode_integration/scripts/build_rcps.py
   - renode_integration/scripts/build_renode.py
   - renode_integration/scripts/build_rootfs_image.py
   - renode_integration/scripts/build_tools_image.py
   - renode_integration/scripts/common.py
+  - renode_integration/scripts/delete_bundle_versions.py
   - renode_integration/scripts/fetch_bundle.py
+  - renode_integration/scripts/make_provision_nvm3.py
   - renode_integration/scripts/publish_bundle.py
   - renode_integration/sim-manifest.json
   - requirements.txt
@@ -1220,6 +1230,8 @@ extra_files:
   - third_party/matter_sdk/src/app/ReadHandler.cpp
   - third_party/matter_sdk/src/app/ReadHandler.h
   - third_party/matter_sdk/src/app/ReadPrepareParams.h
+  - third_party/matter_sdk/src/app/RequestSession.cpp
+  - third_party/matter_sdk/src/app/RequestSession.h
   - third_party/matter_sdk/src/app/RequiredPrivilege.h
   - third_party/matter_sdk/src/app/SafeAttributePersistenceProvider.cpp
   - third_party/matter_sdk/src/app/SafeAttributePersistenceProvider.h
@@ -2263,6 +2275,7 @@ extra_files:
   - third_party/matter_sdk/src/app/clusters/ota-requestor/app_config_dependent_sources.cmake
   - third_party/matter_sdk/src/app/clusters/ota-requestor/app_config_dependent_sources.gni
   - third_party/matter_sdk/src/app/clusters/ota-requestor/tests/BUILD.gn
+  - third_party/matter_sdk/src/app/clusters/ota-requestor/tests/TestBDXDownloader.cpp
   - third_party/matter_sdk/src/app/clusters/ota-requestor/tests/TestOTARequestorAttributes.cpp
   - third_party/matter_sdk/src/app/clusters/ota-requestor/tests/TestOTARequestorCluster.cpp
   - third_party/matter_sdk/src/app/clusters/power-source-configuration-server/BUILD.gn
@@ -3244,6 +3257,8 @@ extra_files:
   - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CHANNEL_5_5.yaml
   - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CHANNEL_5_6.yaml
   - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CMOCONC_2_1.yaml
+  - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CNET_4_11.yaml
+  - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CNET_4_12.yaml
   - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CNET_4_13.yaml
   - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CNET_4_14.yaml
   - third_party/matter_sdk/src/app/tests/suites/certification/Test_TC_CNET_4_20.yaml
