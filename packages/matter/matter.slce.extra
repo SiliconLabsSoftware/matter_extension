@@ -1078,7 +1078,6 @@ extra_files:
   - third_party/matter_sdk/src/app/WriteClient.h
   - third_party/matter_sdk/src/app/WriteHandler.cpp
   - third_party/matter_sdk/src/app/WriteHandler.h
-  - third_party/matter_sdk/src/app/__pycache__/ota_image_tool.cpython-312.pyc
   - third_party/matter_sdk/src/app/app-platform/ContentApp.cpp
   - third_party/matter_sdk/src/app/app-platform/ContentApp.h
   - third_party/matter_sdk/src/app/app-platform/ContentAppPlatform.cpp
