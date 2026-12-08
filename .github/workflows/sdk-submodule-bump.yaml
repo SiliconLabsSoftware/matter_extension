@@ -13,7 +13,7 @@ on:
           - '2026.6'
           - '2026.12'
       sisdk-tag:
-        description: 'SDK (sisdk-prerelease and wiseconnect-prerelease) tag to bump to (e.g., v2026.6-build.sisdk-2026.6-558 or v2025.12-build.2710)'
+        description: 'SDK (sisdk-prerelease and wiseconnect-prerelease) tag to bump to (e.g., v2026.12-build.sisdk-2026.12-558 or v2025.12-build.2710)'
         required: true
         type: string
 
