@@ -42,6 +42,8 @@ include:
       - path: provision/ProvisionCrypto.h
       - path: provision/ProvisionStorageReader.h
       - path: provision/flash/ProvisionStorageFlash.h
+      - path: provision/flash/ProvisionStorageCustom.h
+        condition: [matter_services]
 
 source:
   - path: third_party/matter_sdk/examples/platform/silabs/provision/flash/ProvisionStorageReader.cpp
@@ -51,6 +53,8 @@ source:
     condition: [matter_crypto_psa_siwx917]
   - path: third_party/matter_sdk/examples/platform/silabs/provision/ProvisionCryptoMbed.cpp
     condition: [matter_crypto_tinycrypt_siwx917]
+  - path: third_party/matter_sdk/examples/platform/silabs/provision/flash/ProvisionStorageCustom.cpp
+    condition: [matter_services]
 
 library:
   # Flash storage always requires the proprietary provision library (ABI-keyed).
