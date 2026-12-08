@@ -33,6 +33,7 @@ enabled_variants:
 # Apps that should be hidden in templates xml but not internal quality
 templates_hidden:
   - matter_thread_soc_zigbee_light_series_2_freertos
+  - matter_mg_soc_generator_firmware_trustzone_freertos
 
 # Apps that should not appear in demos xml (as they are not built in ci)
 demos_exclude:
