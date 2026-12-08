@@ -454,7 +454,7 @@ if [ "$GENERATE_BOOTLOADER" = true ] && [ "$GENERATE_APPLICATION" = false ]; the
 elif [ "$GENERATE_BOOTLOADER" = false ] && [ "$GENERATE_APPLICATION" = true ]; then
 	echo "Building application only..."
 	if [ "$USE_CMAKE" = true ]; then
-		APP_CMAKE_DIR=$(find "$OUTPUT_DIR" -mindepth 2 -maxdepth 2 -name "$CMAKE_SUBDIR" -type d ! -path "*matter-bootloader*" | head -1)
+		APP_CMAKE_DIR=$(find "$OUTPUT_DIR" -mindepth 2 -maxdepth 2 -name "$CMAKE_SUBDIR" -type d ! -path "*matter_bootloader*" ! -path "*matter-bootloader*" | head -1)
 		if [ -z "$APP_CMAKE_DIR" ]; then
 			echo "ERROR: No application $CMAKE_SUBDIR dir found in $OUTPUT_DIR"
 			exit 1
