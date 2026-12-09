@@ -8,10 +8,13 @@ monitor commands, and exposes UART testers for the simulated Matter hub and SoC.
 
 from __future__ import annotations
 
+import atexit
 import os
+import queue
 import re
 import socket
 import sys
+import threading
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -59,6 +62,103 @@ _bootstrap_default_renode_env()
 
 import test_lib
 
+# WaitFor times out on virtual time. Printing from the UART callback stalls
+# that clock, so the wait never returns. Hand the line to another thread.
+_CLI_LOG_STOP = object()
+_cli_log_queue: queue.Queue[object] = queue.Queue(maxsize=4096)
+_cli_log_dropped = 0
+_cli_log_lock = threading.Lock()
+_cli_log_thread: threading.Thread | None = None
+_cli_log_stopping = False
+_cli_log_callbacks: dict[int, object] = {}
+_cli_log_buffers: dict[int, bytearray] = {}
+
+
+def _cli_log_writer() -> None:
+    global _cli_log_dropped
+    while True:
+        item = _cli_log_queue.get()
+        if _cli_log_stopping or item is _CLI_LOG_STOP:
+            return
+        try:
+            print(item, flush=True)
+        except Exception:
+            return
+        with _cli_log_lock:
+            dropped, _cli_log_dropped = _cli_log_dropped, 0
+        if dropped:
+            print(f"uart log dropped {dropped} lines", flush=True)
+
+
+def _ensure_cli_log_thread() -> None:
+    global _cli_log_thread
+    with _cli_log_lock:
+        if _cli_log_thread is not None and _cli_log_thread.is_alive():
+            return
+
+        def _stop() -> None:
+            global _cli_log_stopping
+            thread = _cli_log_thread
+            if thread is None or not thread.is_alive():
+                return
+            _cli_log_stopping = True
+            try:
+                _cli_log_queue.put_nowait(_CLI_LOG_STOP)
+            except queue.Full:
+                try:
+                    _cli_log_queue.get_nowait()
+                    _cli_log_queue.put_nowait(_CLI_LOG_STOP)
+                except (queue.Empty, queue.Full):
+                    return
+            thread.join(timeout=2)
+
+        atexit.register(_stop)
+        _cli_log_thread = threading.Thread(target=_cli_log_writer, name="uart-cli-log", daemon=True)
+        _cli_log_thread.start()
+
+
+def _enqueue_cli_line(line: str) -> None:
+    global _cli_log_dropped
+    try:
+        _cli_log_queue.put_nowait(line)
+    except queue.Full:
+        with _cli_log_lock:
+            _cli_log_dropped += 1
+
+
+def _attach_async_cli_log(tester: object, machine_name: str, uart: object) -> None:
+    """Log UART lines without blocking the emulation thread."""
+    _ensure_cli_log_thread()
+    tester_id = id(tester)
+    buffer = bytearray()
+    _cli_log_buffers[tester_id] = buffer
+
+    def _on_char(char: object) -> None:
+        try:
+            value = int(char) & 0xFF
+            if value in (0x00, 0x0D):
+                return
+            if value == 0x0A:
+                if buffer:
+                    text = bytes(buffer).decode("utf-8", errors="replace")
+                    del buffer[:]
+                    _enqueue_cli_line(f"{test_lib.ANSI_WHITE}[{machine_name}]:[CLI]: {text}{test_lib.ANSI_RESET}")
+                return
+            buffer.append(value)
+        except Exception:
+            return
+
+    _cli_log_callbacks[tester_id] = _on_char
+    uart.CharReceived += _on_char
+
+
+def _detach_async_cli_log(tester: object, uart: object | None) -> None:
+    tester_id = id(tester)
+    callback = _cli_log_callbacks.pop(tester_id, None)
+    _cli_log_buffers.pop(tester_id, None)
+    if callback is not None and uart is not None:
+        uart.CharReceived -= callback
+
 
 def _register_uart_tester(
     emulation: object,
@@ -73,15 +173,16 @@ def _register_uart_tester(
     if machine is None:
         raise RuntimeError(f"{machine_name} machine not found")
     tester = TerminalTester(uart_peripheral, timeout_s)
+    uart = uart_peripheral.internal
     test_lib._machine_name_to_machine_mapping[machine_name] = machine
     test_lib._tester_to_machine_mapping[tester] = machine
-    test_lib._tester_to_uart_mapping[tester] = uart_peripheral.internal
-    test_lib.enable_cli_logging(tester, True)
+    test_lib._tester_to_uart_mapping[tester] = uart
+    _attach_async_cli_log(tester, machine_name, uart)
     return tester
 
 
 def _unregister_uart_tester(tester: object, machine_name: str) -> None:
-    test_lib.enable_cli_logging(tester, False)
+    _detach_async_cli_log(tester, test_lib._tester_to_uart_mapping.get(tester))
     test_lib._tester_to_machine_mapping.pop(tester, None)
     test_lib._tester_to_uart_mapping.pop(tester, None)
     test_lib._machine_name_to_machine_mapping.pop(machine_name, None)
