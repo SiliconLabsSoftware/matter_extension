@@ -85,7 +85,7 @@ jobs:
           python-version: "3.11"
 
       - name: Download provision image artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: renode-provision-image
           path: renode_integration/out/guest-rootfs
