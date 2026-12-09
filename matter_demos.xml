@@ -165,7 +165,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Air Quality Sensor with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_air_quality_sensor_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_air_quality_sensor_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_air_quality_sensor_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_air_quality_sensor_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/air_quality_sensor_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -205,7 +205,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Air Quality Sensor with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_air_quality_sensor_app_series_3_freertos_solution/artifact/matter_thread_soc_air_quality_sensor_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_air_quality_sensor_app_series_3_freertos_solution/artifact/matter_thread_soc_air_quality_sensor_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/air_quality_sensor_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -495,7 +495,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Closure with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_closure_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_closure_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_closure_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_closure_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/closure_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -535,7 +535,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Closure with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_closure_app_series_3_freertos_solution/artifact/matter_thread_soc_closure_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_closure_app_series_3_freertos_solution/artifact/matter_thread_soc_closure_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/closure_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -825,7 +825,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC EVSE with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_evse_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_evse_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_evse_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_evse_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/evse_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -865,7 +865,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC EVSE with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_evse_app_series_3_freertos_solution/artifact/matter_thread_soc_evse_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_evse_app_series_3_freertos_solution/artifact/matter_thread_soc_evse_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/evse_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -1155,7 +1155,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Fan Control with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_fan_control_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_fan_control_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_fan_control_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_fan_control_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/fan_control_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -1195,7 +1195,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Fan Control with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_fan_control_app_series_3_freertos_solution/artifact/matter_thread_soc_fan_control_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_fan_control_app_series_3_freertos_solution/artifact/matter_thread_soc_fan_control_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/fan_control_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -1380,76 +1380,6 @@
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
   </demo>
-  <demo name="efr32mg24a010f1024im48.demo.matter_mg_soc_generator_firmware_freertos" label="Matter MG - SoC Generator Firmware FreeRTOS">
-    <model:description>Demonstrates a sample implementation of Matter Generator Firmware for on-device DAC key-pair and CSR generation and factory provisioning on MG SoC devices.</model:description>
-    <property key="demos.blurb" value="Matter MG - SoC Generator Firmware FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="efr32mg24a010f1024im48"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/efr32mg24a010f1024im48/matter_mg_soc_generator_firmware_freertos_solution/artifact/matter_mg_soc_generator_firmware_freertos_full.s37"/>
-    <property key="core.readmeFiles" value="slc/apps/generator_firmware/mg/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="efr32mg26b410f3200im48.demo.matter_mg_soc_generator_firmware_freertos" label="Matter MG - SoC Generator Firmware FreeRTOS">
-    <model:description>Demonstrates a sample implementation of Matter Generator Firmware for on-device DAC key-pair and CSR generation and factory provisioning on MG SoC devices.</model:description>
-    <property key="demos.blurb" value="Matter MG - SoC Generator Firmware FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="efr32mg26b410f3200im48"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/efr32mg26b410f3200im48/matter_mg_soc_generator_firmware_freertos_solution/artifact/matter_mg_soc_generator_firmware_freertos_full.s37"/>
-    <property key="core.readmeFiles" value="slc/apps/generator_firmware/mg/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4407a.demo.matter_mg_soc_generator_firmware_freertos" label="Matter MG - SoC Generator Firmware FreeRTOS">
-    <model:description>Demonstrates a sample implementation of Matter Generator Firmware for on-device DAC key-pair and CSR generation and factory provisioning on MG SoC devices.</model:description>
-    <property key="demos.blurb" value="Matter MG - SoC Generator Firmware FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4407a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4407a/matter_mg_soc_generator_firmware_freertos_solution/artifact/matter_mg_soc_generator_firmware_freertos_full.s37"/>
-    <property key="core.readmeFiles" value="slc/apps/generator_firmware/mg/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd1019a.demo.matter_mg_soc_generator_firmware_freertos" label="Matter MG - SoC Generator Firmware FreeRTOS">
-    <model:description>Demonstrates a sample implementation of Matter Generator Firmware for on-device DAC key-pair and CSR generation and factory provisioning on MG SoC devices.</model:description>
-    <property key="demos.blurb" value="Matter MG - SoC Generator Firmware FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_mg_soc_generator_firmware_freertos_solution/artifact/matter_mg_soc_generator_firmware_freertos_full.s37"/>
-    <property key="core.readmeFiles" value="slc/apps/generator_firmware/mg/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4408a.demo.matter_mg_soc_generator_firmware_freertos" label="Matter MG - SoC Generator Firmware FreeRTOS">
-    <model:description>Demonstrates a sample implementation of Matter Generator Firmware for on-device DAC key-pair and CSR generation and factory provisioning on MG SoC devices.</model:description>
-    <property key="demos.blurb" value="Matter MG - SoC Generator Firmware FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4408a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4408a/matter_mg_soc_generator_firmware_freertos_solution/artifact/matter_mg_soc_generator_firmware_freertos_full.s37"/>
-    <property key="core.readmeFiles" value="slc/apps/generator_firmware/mg/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4338a.demo.matter_siwx917_soc_generator_firmware_freertos" label="Matter SiWx917 - SoC Generator Firmware FreeRTOS">
-    <model:description>Demonstrates a sample implementation of Matter Generator Firmware for on-device DAC key-pair and CSR generation and factory provisioning on SiWx917 SoC devices.</model:description>
-    <property key="demos.blurb" value="Matter SiWx917 - SoC Generator Firmware FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4338a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4338a/matter_siwx917_soc_generator_firmware_freertos_solution/artifact/matter_siwx917_soc_generator_firmware_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/generator_firmware/si917/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4343a.demo.matter_siwx917_soc_generator_firmware_freertos" label="Matter SiWx917 - SoC Generator Firmware FreeRTOS">
-    <model:description>Demonstrates a sample implementation of Matter Generator Firmware for on-device DAC key-pair and CSR generation and factory provisioning on SiWx917 SoC devices.</model:description>
-    <property key="demos.blurb" value="Matter SiWx917 - SoC Generator Firmware FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4343a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4343a/matter_siwx917_soc_generator_firmware_freertos_solution/artifact/matter_siwx917_soc_generator_firmware_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/generator_firmware/si917/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
   <demo name="brd2601b.demo.matter_thread_soc_light_switch_app_series_2_freertos" label="Matter Thread - SoC Light Switch with external Bootloader FreeRTOS">
     <model:description>Demonstrates a sample implementation of a Matter over Thread light switch app with external bootloader. This configuration will increase power usage in EM2.</model:description>
     <property key="demos.blurb" value="Matter Thread - SoC Light Switch with external Bootloader FreeRTOS app"/>
@@ -1615,7 +1545,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Light Switch with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_light_switch_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_light_switch_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_light_switch_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_light_switch_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/light_switch_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -1655,7 +1585,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Light Switch with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_light_switch_app_series_3_freertos_solution/artifact/matter_thread_soc_light_switch_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_light_switch_app_series_3_freertos_solution/artifact/matter_thread_soc_light_switch_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/light_switch_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -1955,7 +1885,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Lighting with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_lighting_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_lighting_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_lighting_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_lighting_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/lighting_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -1995,7 +1925,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Lighting with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_lighting_app_series_3_freertos_solution/artifact/matter_thread_soc_lighting_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_lighting_app_series_3_freertos_solution/artifact/matter_thread_soc_lighting_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/lighting_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -2295,7 +2225,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Lock with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_lock_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_lock_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_lock_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_lock_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/lock_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -2335,7 +2265,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Lock with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_lock_app_series_3_freertos_solution/artifact/matter_thread_soc_lock_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_lock_app_series_3_freertos_solution/artifact/matter_thread_soc_lock_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/lock_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -2685,7 +2615,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Multi Sensor with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_multi_sensor_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_multi_sensor_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_multi_sensor_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_multi_sensor_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/multi_sensor_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -2725,7 +2655,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Multi Sensor with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_multi_sensor_app_series_3_freertos_solution/artifact/matter_thread_soc_multi_sensor_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_multi_sensor_app_series_3_freertos_solution/artifact/matter_thread_soc_multi_sensor_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/multi_sensor_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -3015,7 +2945,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Onoff Plug with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_onoff_plug_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_onoff_plug_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_onoff_plug_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_onoff_plug_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/onoff_plug_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -3055,7 +2985,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Onoff Plug with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_onoff_plug_app_series_3_freertos_solution/artifact/matter_thread_soc_onoff_plug_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_onoff_plug_app_series_3_freertos_solution/artifact/matter_thread_soc_onoff_plug_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/onoff_plug_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -3435,7 +3365,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Platform Template with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_platform_template_series_2_internal_freertos_solution/artifact/matter_thread_soc_platform_template_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_platform_template_series_2_internal_freertos_solution/artifact/matter_thread_soc_platform_template_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/platform_template/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -3475,7 +3405,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Platform Template with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_platform_template_series_3_freertos_solution/artifact/matter_thread_soc_platform_template_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_platform_template_series_3_freertos_solution/artifact/matter_thread_soc_platform_template_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/platform_template/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -3765,7 +3695,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Rangehood with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_rangehood_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_rangehood_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_rangehood_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_rangehood_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/rangehood_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -3805,7 +3735,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Rangehood with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_rangehood_app_series_3_freertos_solution/artifact/matter_thread_soc_rangehood_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_rangehood_app_series_3_freertos_solution/artifact/matter_thread_soc_rangehood_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/rangehood_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -4095,7 +4025,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Refrigerator with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_refrigerator_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_refrigerator_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_refrigerator_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_refrigerator_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/refrigerator_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -4135,7 +4065,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Refrigerator with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_refrigerator_app_series_3_freertos_solution/artifact/matter_thread_soc_refrigerator_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_refrigerator_app_series_3_freertos_solution/artifact/matter_thread_soc_refrigerator_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/refrigerator_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -4445,7 +4375,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Thermostat with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_thermostat_series_2_internal_freertos_solution/artifact/matter_thread_soc_thermostat_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_thermostat_series_2_internal_freertos_solution/artifact/matter_thread_soc_thermostat_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/thermostat/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -4485,7 +4415,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Thermostat with internal Bootloader FreeRTOS Concurrent app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_thermostat_series_3_freertos_solution_cmp-concurrent/artifact/matter_thread_soc_thermostat_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_thermostat_series_3_freertos_solution_cmp-concurrent/artifact/matter_thread_soc_thermostat_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/thermostat/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -4525,7 +4455,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Thermostat with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_thermostat_series_3_freertos_solution/artifact/matter_thread_soc_thermostat_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_thermostat_series_3_freertos_solution/artifact/matter_thread_soc_thermostat_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/thermostat/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -4618,96 +4548,6 @@
     <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4187c/matter_wifi_917_ncp_thermostat_freertos_solution/artifact/matter_wifi_917_ncp_thermostat_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README_WiFi.md"/>
     <property key="filters" value="Difficulty|Advanced Type|NCP\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd2605a.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd2605a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd2605a/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd2605b.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd2605b"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd2605b/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd2708a.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd2708a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd2708a/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd2911a.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd2911a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd2911a/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4338a.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4338a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4338a/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4342a.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4342a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4342a/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4343a.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4343a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4343a/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4343c.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4343c"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4343c/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
-    <property key="core.quality" value="PRODUCTION"/>
-  </demo>
-  <demo name="brd4343s.demo.matter_wifi_soc_thermostat_dual_stack_freertos" label="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS">
-    <model:description>Demonstrates a sample implementation of a Matter over Wi-Fi thermostat app with Dual Stack (IPV6 on LwIP, IPV4 on NWP)</model:description>
-    <property key="demos.blurb" value="Matter WiFi - SoC Thermostat Dual Stack FreeRTOS app"/>
-    <property key="core.partCompatibility" value=".*"/>
-    <property key="core.boardCompatibility" value="brd4343s"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4343s/matter_wifi_soc_thermostat_dual_stack_freertos_solution/artifact/matter_wifi_soc_thermostat_dual_stack_freertos.rps"/>
-    <property key="core.readmeFiles" value="slc/apps/thermostat/wifi/README.md"/>
-    <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
   </demo>
   <demo name="brd2605a.demo.matter_wifi_soc_thermostat_freertos" label="Matter WiFi - SoC Thermostat FreeRTOS">
@@ -5065,7 +4905,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Window App with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd4319a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a/matter_thread_soc_window_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_window_app_series_2_internal_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd4319a_a00/matter_thread_soc_window_app_series_2_internal_freertos_solution/artifact/matter_thread_soc_window_app_series_2_internal_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/window_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -5105,7 +4945,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Window App with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_window_app_series_3_freertos_solution/artifact/matter_thread_soc_window_app_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_window_app_series_3_freertos_solution/artifact/matter_thread_soc_window_app_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/window_app/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -5595,7 +5435,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Zigbee Light with internal Bootloader FreeRTOS Sequential app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_zigbee_light_series_3_freertos_solution_sequential/artifact/matter_thread_soc_zigbee_light_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_zigbee_light_series_3_freertos_solution_sequential/artifact/matter_thread_soc_zigbee_light_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/zigbee_light/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
@@ -5635,7 +5475,7 @@
     <property key="demos.blurb" value="Matter Thread - SoC Zigbee Light with internal Bootloader FreeRTOS app"/>
     <property key="core.partCompatibility" value=".*"/>
     <property key="core.boardCompatibility" value="brd1019a"/>
-    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a/matter_thread_soc_zigbee_light_series_3_freertos_solution/artifact/matter_thread_soc_zigbee_light_series_3_freertos_full.s37"/>
+    <property key="demos.imageFile" value="asset://extension.matter_2.10.0/demos/brd1019a_SIMG301M113WIH/matter_thread_soc_zigbee_light_series_3_freertos_solution/artifact/matter_thread_soc_zigbee_light_series_3_freertos_full.s37"/>
     <property key="core.readmeFiles" value="slc/apps/zigbee_light/thread/README.md"/>
     <property key="filters" value="Difficulty|Advanced Type|SoC\ Project Wireless\ Technology|Matter"/>
     <property key="core.quality" value="PRODUCTION"/>
