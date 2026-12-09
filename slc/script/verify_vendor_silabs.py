@@ -63,6 +63,10 @@ class VerifyVendorSilabs:
         """
         Verify if the file contains the string 'vendor: silabs' and performs additional checks for `.slcc` files.
         """
+        path_parts = os.path.normpath(file_path).split(os.sep)
+        if os.path.basename(file_path) in self.ignore_files or any(d in path_parts for d in self.ignore_dirs):
+            return True
+
         contains_vendor = True
         # Checking file: {file_path}
         try:
