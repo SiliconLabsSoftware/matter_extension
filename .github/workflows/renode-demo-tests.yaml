@@ -43,7 +43,7 @@ jobs:
     name: ${{ matrix.example-app }} ${{ matrix.board }}
     needs: set-matrix
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     continue-on-error: true
     strategy:
       fail-fast: false
