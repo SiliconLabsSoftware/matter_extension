@@ -9,27 +9,35 @@ on:
       - main
       - "release_*"
     types: [completed]
+  workflow_call:
+    inputs:
+      build-type:
+        required: true
+        type: string
+      run-id:
+        description: Workflow run id that produced renode-demo ELFs
+        required: true
+        type: string
 
 permissions:
   contents: read
   actions: read
   packages: read
 
-env:
-  BUILD_TYPE: full
-
 jobs:
   set-matrix:
     name: Select demo apps
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       include: ${{ steps.matrix.outputs.include }}
+    env:
+      CHECKOUT_REF: ${{ github.event_name != 'workflow_run' && github.sha || github.event.workflow_run.head_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           submodules: false
 
       - name: Install flow parser
@@ -49,18 +57,22 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.set-matrix.outputs.include) }}
+    env:
+      BUILD_TYPE: ${{ github.event_name != 'workflow_run' && inputs.build-type || 'full' }}
+      ARTIFACT_RUN_ID: ${{ github.event_name != 'workflow_run' && inputs.run-id || github.event.workflow_run.id }}
+      CHECKOUT_REF: ${{ github.event_name != 'workflow_run' && github.sha || github.event.workflow_run.head_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           submodules: false
 
       - name: Download demo ELFs
         uses: actions/download-artifact@v7
         with:
           name: renode-demo-${{ env.BUILD_TYPE }}-${{ matrix.example-app }}-${{ matrix.platform }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ env.ARTIFACT_RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: matter-elf
 
@@ -69,7 +81,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: renode-demo-${{ env.BUILD_TYPE }}-${{ matrix.extra-app }}-${{ matrix.platform }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ env.ARTIFACT_RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: matter-elf-extra
 
