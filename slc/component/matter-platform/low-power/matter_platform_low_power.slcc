@@ -1,4 +1,4 @@
-id: matter_platform_low_power
+id: matter_em2
 label: Low Power Mode
 description: >
   Dictates exclusion of files to enable low-power mode. This component removes
@@ -10,7 +10,7 @@ metadata:
   sbom:
     license: Zlib
 provides:
-  - name: matter_platform_low_power
+  - name: matter_em2
 requires:
   - name: si91x_debug_uc
     condition: [matter_platform_siwx917]

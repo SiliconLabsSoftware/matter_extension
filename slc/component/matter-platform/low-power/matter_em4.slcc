@@ -3,7 +3,7 @@ label: Ultra Low Power Mode
 description: >
   Enable EM4 support. Absolute minimum current during idle period. Will force a reboot upon exiting em4
 package: matter
-category: Matter|Platform|Low-power
+category: Platform|Low-power
 quality: production
 metadata:
   sbom:
@@ -15,3 +15,12 @@ define:
     value: "1"
 requires:
   - name: matter_icd
+conflicts:
+  - name: matter_shell
+  - name: matter_thread_cli
+  - name: matter_default_lcd_config
+  - name: matter_qr_code
+  - name: matter_lcd
+  - name: matter_lcd_917SOC
+  - name: matter_log_uart
+  - name: matter_uart
