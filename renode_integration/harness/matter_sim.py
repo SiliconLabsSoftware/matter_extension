@@ -165,8 +165,14 @@ def _register_uart_tester(
     machine_name: str,
     uart_peripheral: object,
     timeout_s: float,
+    *,
+    cli_log: bool,
 ) -> object:
-    """Attach a TerminalTester and register it with test_lib for I/O and CLI logging."""
+    """Attach a TerminalTester and register it with test_lib.
+
+    ``cli_log`` adds a Python ``CharReceived`` hook. Headless demos leave it off:
+    that hook runs on the emulation thread for every UART byte.
+    """
     from pyrenode3.wrappers import TerminalTester
 
     machine = emulation.get_mach(machine_name)
@@ -177,7 +183,8 @@ def _register_uart_tester(
     test_lib._machine_name_to_machine_mapping[machine_name] = machine
     test_lib._tester_to_machine_mapping[tester] = machine
     test_lib._tester_to_uart_mapping[tester] = uart
-    _attach_async_cli_log(tester, machine_name, uart)
+    if cli_log:
+        _attach_async_cli_log(tester, machine_name, uart)
     return tester
 
 
@@ -243,9 +250,16 @@ def interactive_hub(hub: object, timeout_s: float = DEFAULT_UART_TIMEOUT_S) -> N
 class MatterSim:
     """In-process Renode session, optionally exposing TCP consoles for manual use."""
 
-    def __init__(self, bundle_dir: Path, *, socket_consoles: bool = True) -> None:
+    def __init__(
+        self,
+        bundle_dir: Path,
+        *,
+        socket_consoles: bool = True,
+        cli_log: bool = True,
+    ) -> None:
         self.bundle_dir = bundle_dir.resolve()
         self._socket_consoles = socket_consoles
+        self._cli_log = cli_log
         configure_renode_env(self.bundle_dir)
         from pyrenode3.wrappers import Emulation, Monitor
 
@@ -403,7 +417,9 @@ class MatterSim:
         machine = self._emulation.get_mach("matter_hub")
         if machine is None:
             raise RuntimeError("matter_hub machine not found")
-        tester = _register_uart_tester(self._emulation, "matter_hub", machine.sysbus.uart1, timeout_s)
+        tester = _register_uart_tester(
+            self._emulation, "matter_hub", machine.sysbus.uart1, timeout_s, cli_log=self._cli_log
+        )
         self._uart_testers.append((tester, "matter_hub"))
         return tester
 
@@ -418,7 +434,7 @@ class MatterSim:
         if machine is None:
             raise RuntimeError(f"{machine_name} machine not found")
         tester = _register_uart_tester(
-            self._emulation, machine_name, machine.sysbus.eusart0, timeout_s
+            self._emulation, machine_name, machine.sysbus.eusart0, timeout_s, cli_log=self._cli_log
         )
         self._uart_testers.append((tester, machine_name))
         return tester
