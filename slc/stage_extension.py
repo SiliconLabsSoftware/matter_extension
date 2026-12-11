@@ -25,7 +25,8 @@ import argparse
 # Directories to exclude from copying
 exclude_root_directories = [
     'matter_extension/out',
-    'matter_extension/slc/tools'
+    'matter_extension/slc/tools',
+    'matter_extension/packages',
 ]
 
 # Files at the source root to exclude from copying.
@@ -35,6 +36,14 @@ exclude_root_files = [
     'matter_app.slsdk',
     'matter_app_internal.slsdk',
     'matter_internal.slsdk',
+]
+
+# Package-only tooling; not needed in the staged Studio extension.
+exclude_files = [
+    'slc/build-pkg.sh',
+    'slc/script/generate_pkg_slt.py',
+    'slc/script/get_slce_extra_paths.py',
+    'slc/script/matter_package_version',
 ]
 
 # Appended to the staged root matter.slsdk. CoL writes these into the published package.
@@ -154,6 +163,8 @@ def copy_directory(source_directory, target_location):
                 continue
             relative_path = os.path.relpath(root, source_directory)
             if relative_path == "." and file in exclude_root_files:
+                continue
+            if os.path.normpath(os.path.join(relative_path, file)).replace(os.sep, "/") in exclude_files:
                 continue
             target_dir = os.path.join(target_location, relative_path)
             os.makedirs(target_dir, exist_ok=True)
