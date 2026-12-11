@@ -384,6 +384,11 @@ upgrade:
           Migrate existing persistent subscription configuration to the matter_subscription_persistence component.
         add:
            - id: matter_subscription_persistence
+      - trigger: matter_rail_lib_multiprotocol_sixg301
+        description: >
+          Remove the matter_rail_lib_multiprotocol_sixg301 hotfix. The fix is now in RAIL.
+        remove:
+           - id: matter_rail_lib_multiprotocol_sixg301
     configuration:
       - name: CHIP_CONFIG_PERSIST_SUBSCRIPTIONS
         replacement: CHIP_CONFIG_PERSIST_SUBSCRIPTIONS
