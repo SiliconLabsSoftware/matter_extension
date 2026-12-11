@@ -221,7 +221,9 @@ define:
   - name: NVM3_DEFAULT_NVM_SIZE
     value: 40960
   - name: NVM3_DEFAULT_MAX_OBJECT_SIZE
-    value: 4092
+    value: 1500
+  - name: NVM3_DEFAULT_CACHE_SIZE
+    value: 400
   - name: SL_CLI_TICK_ENABLE
     value: 0
 
