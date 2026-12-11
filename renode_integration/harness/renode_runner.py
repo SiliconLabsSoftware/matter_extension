@@ -88,8 +88,9 @@ def _thread_session(
     socket_consoles: bool,
     checkpoint: Path | None = None,
     timeout_s: float = DEFAULT_UART_TIMEOUT_S,
+    native_uart_logging: bool = False,
 ) -> Iterator[tuple[MatterSim, object]]:
-    with closing(MatterSim(DEFAULT_BUNDLE, socket_consoles=socket_consoles)) as sim:
+    with closing(MatterSim(DEFAULT_BUNDLE, socket_consoles=socket_consoles, native_uart_logging=native_uart_logging)) as sim:
         sim.load_thread_checkpoint(checkpoint=checkpoint)
         hub = sim.hub_uart(timeout_s)
         test_lib.write_line(hub, "")
@@ -242,7 +243,7 @@ def run_demo(
     if extra_elf is not None and not dual:
         raise ValueError("companion ELF supplied for an app without a companion")
 
-    with _thread_session(socket_consoles=interactive) as (sim, hub):
+    with _thread_session(socket_consoles=interactive, native_uart_logging=not interactive) as (sim, hub):
         if dual:
             # Both ELFs use the same commissioning identity. Pair the light
             # before attaching the switch so discovery has a single candidate.

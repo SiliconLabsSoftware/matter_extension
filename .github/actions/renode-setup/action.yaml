@@ -90,9 +90,18 @@ runs:
 
     - name: Fetch Renode bundle
       shell: bash
-      env:
-        GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
-      run: python3 renode_integration/scripts/fetch_bundle.py ${GITHUB_PR_NUMBER:+--pr "$GITHUB_PR_NUMBER"}
+      run: |
+        set -euo pipefail
+        pr="${{ github.event.pull_request.number }}"
+        # TODO: remove after renode_flakes testing — workflow_dispatch has no PR context.
+        if [[ -z "$pr" && "${{ github.ref_name }}" == "renode_flakes" ]]; then
+          pr="1351"
+        fi
+        if [[ -n "$pr" ]]; then
+          python3 renode_integration/scripts/fetch_bundle.py --pr "$pr"
+        else
+          python3 renode_integration/scripts/fetch_bundle.py
+        fi
 
     - name: Install harness dependencies
       shell: bash

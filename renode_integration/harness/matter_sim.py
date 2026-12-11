@@ -65,8 +65,10 @@ def _register_uart_tester(
     machine_name: str,
     uart_peripheral: object,
     timeout_s: float,
+    *,
+    native_log_uart: str | None,
 ) -> object:
-    """Attach a TerminalTester and register it with test_lib for I/O and CLI logging."""
+    """Register the tester and attach live logging to its UART."""
     from pyrenode3.wrappers import TerminalTester
 
     machine = emulation.get_mach(machine_name)
@@ -76,7 +78,12 @@ def _register_uart_tester(
     test_lib._machine_name_to_machine_mapping[machine_name] = machine
     test_lib._tester_to_machine_mapping[tester] = machine
     test_lib._tester_to_uart_mapping[tester] = uart_peripheral.internal
-    test_lib.enable_cli_logging(tester, True)
+    if native_log_uart:
+        test_lib.execute_monitor_command(f'mach set "{machine_name}"')
+        test_lib.execute_monitor_command(f"logLevel 0 {native_log_uart}")
+        test_lib.execute_monitor_command(f"showAnalyzer {native_log_uart} LoggingUartAnalyzer")
+    else:
+        test_lib.enable_cli_logging(tester, True)
     return tester
 
 
@@ -142,9 +149,16 @@ def interactive_hub(hub: object, timeout_s: float = DEFAULT_UART_TIMEOUT_S) -> N
 class MatterSim:
     """In-process Renode session, optionally exposing TCP consoles for manual use."""
 
-    def __init__(self, bundle_dir: Path, *, socket_consoles: bool = True) -> None:
+    def __init__(
+        self,
+        bundle_dir: Path,
+        *,
+        socket_consoles: bool = True,
+        native_uart_logging: bool = False,
+    ) -> None:
         self.bundle_dir = bundle_dir.resolve()
         self._socket_consoles = socket_consoles
+        self._native_uart_logging = native_uart_logging
         configure_renode_env(self.bundle_dir)
         from pyrenode3.wrappers import Emulation, Monitor
 
@@ -152,6 +166,8 @@ class MatterSim:
         self._monitor = Monitor()
         test_lib._e = self._emulation
         test_lib._m = self._monitor
+        if native_uart_logging:
+            test_lib.enable_console_logging(log_level=3)
         self._uart_testers: list[tuple[object, str]] = []
         self._console_ports: set[int] = set()
 
@@ -302,7 +318,10 @@ class MatterSim:
         machine = self._emulation.get_mach("matter_hub")
         if machine is None:
             raise RuntimeError("matter_hub machine not found")
-        tester = _register_uart_tester(self._emulation, "matter_hub", machine.sysbus.uart1, timeout_s)
+        tester = _register_uart_tester(
+            self._emulation, "matter_hub", machine.sysbus.uart1, timeout_s,
+            native_log_uart="sysbus.uart1" if self._native_uart_logging else None,
+        )
         self._uart_testers.append((tester, "matter_hub"))
         return tester
 
@@ -317,7 +336,8 @@ class MatterSim:
         if machine is None:
             raise RuntimeError(f"{machine_name} machine not found")
         tester = _register_uart_tester(
-            self._emulation, machine_name, machine.sysbus.eusart0, timeout_s
+            self._emulation, machine_name, machine.sysbus.eusart0, timeout_s,
+            native_log_uart="sysbus.eusart0" if self._native_uart_logging else None,
         )
         self._uart_testers.append((tester, machine_name))
         return tester
