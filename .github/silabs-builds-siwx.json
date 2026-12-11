@@ -97,6 +97,11 @@
                 "boards": ["brd4338a", "brd4342a"],
                 "arguments": ["--output_suffix sqa-lto-ota-2", "--with_app toolchain_gcc_lto",
                               "'--configuration CHIP_DEVICE_CONFIG_DEVICE_SOFTWARE_VERSION:2,CHIP_DEVICE_CONFIG_DEVICE_SOFTWARE_VERSION_STRING:\"2\"'"]
+            },
+            {
+                "boards": ["brd4342a"],
+                "arguments": ["--output_suffix llvm-sqa-lto",
+                              "--with_app toolchain_llvm_lto"]
             }
         ],
         "lock_app" :[
@@ -223,6 +228,10 @@
                 "boards": ["brd4338a"],
                 "arguments": ["--output_suffix peripherals-icd-lit-120","--with_app matter_peripherals_917soc,matter_icd_core",
                               "'--configuration SL_IDLE_MODE_DURATION_S:120,SL_TRANSPORT_IDLE_INTERVAL:120000'"]
+            },
+            {
+                "boards": ["brd4338a"],
+                "arguments": ["--output_suffix  peripherals-llvm","--with_app toolchain_llvm,matter_peripherals_917soc"]
             }
         ],
         "thermostat": [
