@@ -11,10 +11,6 @@ if(env.BRANCH_NAME == 'main'){
 
 properties(pipelineProperties)
 
-// Artifact source for CI tests (uploaded by another branch/build).
-def artifact_branch_name = "release_2.10-1.6.1"
-def artifact_build_number = "99"
-
 pipeline
 {
     agent { node { label 'Build-Farm-Large' } }
@@ -25,83 +21,35 @@ pipeline
                 script {
                     pipelineFunctions = load 'jenkins_integration/jenkinsFunctions.groovy'
                     echo "pipelineFunctions loaded: ${pipelineFunctions != null}"
-                    echo "Using artifacts from branch=${artifact_branch_name}, build=${artifact_build_number}"
+                    echo "Probing hwmux access only; will Slack and abort on lock acquire"
+                    pipelineFunctions.notify_hwmux_probe_run_started()
                 }
             }
         }
-        stage('Execute CI Tests')
+        stage('Probe hwmux Access')
         {
             steps {
                 script {
                     def parallelNodes = [:]
-                    def branch_name = artifact_branch_name
-                    def build_number = artifact_build_number
 
                     parallelNodes['MG24 Lighting-App'] = {
                         pipelineFunctions.actionWithRetry {
-                            failed_tests_mg24 = pipelineFunctions.execute_sanity_tests(
-                                'gsdkMontrealNode','utf-matter-thread-4187c-ci',
-                                '3251', 'lighting-app','thread','BRD4187C',"",
-                                branch_name, build_number)
+                            pipelineFunctions.probe_hwmux_access('utf-matter-thread-4187c-ci')
                         }
                     }
                     parallelNodes['SIWX Lighting-App'] = {
                         pipelineFunctions.actionWithRetry {
-                            failed_tests_917 = pipelineFunctions.execute_sanity_tests(
-                                'gsdkMontrealNode','utf-matter-wifi-917soc-4338a-ci', '3249',
-                                'lighting-app','wifi','BRD4338A','917_soc', branch_name, build_number)
+                            pipelineFunctions.probe_hwmux_access('utf-matter-wifi-917soc-4338a-ci')
                         }
                     }
                     parallelNodes['SiMG301 Zigbee-Light-Conc-App'] = {
                         pipelineFunctions.actionWithRetry {
-                            failed_tests_4407a = pipelineFunctions.execute_sanity_tests(
-                                'gsdkMontrealNode','utf-matter-thread-4407a-ci',
-                                '4878', 'zigbee-light-conc','thread','BRD4407A',"",
-                                branch_name, build_number)
+                            pipelineFunctions.probe_hwmux_access('utf-matter-thread-4407a-ci')
                         }
                     }
 
                     parallelNodes.failFast = false
                     parallel parallelNodes
-
-                    def blockingFailedTests = 0
-                    def nonBlockingFailedTests = 0
-                    def failedTestsSummary = []
-
-                    if (failed_tests_mg24 && failed_tests_mg24.failedCount > 0) {
-                        blockingFailedTests += failed_tests_mg24.failedCount
-                        failedTestsSummary << "MG24: ${failed_tests_mg24.failedCount} failed tests - ${failed_tests_mg24.failedTests.join(', ')}"
-                    }
-
-                    if (failed_tests_917 && failed_tests_917.failedCount > 0) {
-                        blockingFailedTests += failed_tests_917.failedCount
-                        failedTestsSummary << "917: ${failed_tests_917.failedCount} failed tests - ${failed_tests_917.failedTests.join(', ')}"
-                    }
-
-                    if (failed_tests_4407a && failed_tests_4407a.failedCount > 0) {
-                        def siMg301Summary = "SiMG301: ${failed_tests_4407a.failedCount} failed tests - ${failed_tests_4407a.failedTests.join(', ')}"
-                        if (env.BRANCH_NAME.startsWith("main") || env.BRANCH_NAME.startsWith("release_")) {
-                            nonBlockingFailedTests += failed_tests_4407a.failedCount
-                            failedTestsSummary << "SiMG301 (warning only): ${failed_tests_4407a.failedCount} failed tests - ${failed_tests_4407a.failedTests.join(', ')}"
-                        } else {
-                            blockingFailedTests += failed_tests_4407a.failedCount
-                            failedTestsSummary << siMg301Summary
-                        }
-                    }
-
-                    def sqa_tests_result = blockingFailedTests > 0 ? "FAIL" : "PASS"
-                    def sqa_tests_summary = failedTestsSummary.isEmpty() ? "All tests passed successfully." : failedTestsSummary.join('\n')
-
-                    echo "SQA Tests Result: ${sqa_tests_result}"
-                    echo "SQA Tests Summary:\n${sqa_tests_summary}"
-
-                    if (blockingFailedTests > 0) {
-                        error("[FAIL] Sanity Tests failed. See summary:\n${sqa_tests_summary}")
-                    } else if (nonBlockingFailedTests > 0) {
-                        unstable("[WARN] SiMG301 Zigbee-Light-Conc-App Sanity tests failed (non-blocking). See summary:\n${sqa_tests_summary}")
-                    } else {
-                        echo "All tests passed successfully."
-                    }
                 }
             }
         }

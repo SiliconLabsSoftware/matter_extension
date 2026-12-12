@@ -336,6 +336,73 @@ def send_test_results_to_github(commit_sha, sqa_tests_result, sqa_tests_summary)
     }
 }
 
+/**
+ * Wait for an hwmux device group lock. Sends hourly Slack while waiting.
+ * On acquire: Slack notify, release lock, then abort (no CI tests).
+ */
+def probe_hwmux_access(deviceGroup)
+{
+    def slackChannel = 'mtr-jenkins-hwmux-issue-update'
+    // Map so parallel branches share mutable state under Pipeline CPS.
+    def state = [stopHeartbeat: false, acquired: false]
+    def pollMinutes = 5
+    def notifyEveryMinutes = 60
+
+    parallel(
+        'acquire': {
+            globalLock(credentialsId: 'hwmux_token_matterci', deviceGroup: deviceGroup) {
+                state.stopHeartbeat = true
+                state.acquired = true
+                def currentTime = new Date().format("yyyy-MM-dd HH:mm:ss", TimeZone.getTimeZone('UTC'))
+                def message = """hwmux device access obtained
+
+*Run:* Matter Extension | `${env.BRANCH_NAME}` | #${env.BUILD_NUMBER}
+*Device group:* `${deviceGroup}`
+*Timestamp:* ${currentTime} UTC
+
+Build aborted intentionally after acquiring hwmux lock (no CI tests run).
+<${env.BUILD_URL}|Jenkins Build>"""
+
+                slackSend(channel: slackChannel,
+                          color: 'good',
+                          message: message)
+            }
+        },
+        'heartbeat': {
+            def waitedMinutes = 0
+            while (!state.stopHeartbeat) {
+                sleep(time: pollMinutes, unit: 'MINUTES')
+                if (state.stopHeartbeat) {
+                    break
+                }
+                waitedMinutes += pollMinutes
+                if (waitedMinutes % notifyEveryMinutes == 0) {
+                    def waitedHours = waitedMinutes / 60
+                    def currentTime = new Date().format("yyyy-MM-dd HH:mm:ss", TimeZone.getTimeZone('UTC'))
+                    def message = """Still waiting for hwmux device access
+
+*Run:* Matter Extension | `${env.BRANCH_NAME}` | #${env.BUILD_NUMBER}
+*Device group:* `${deviceGroup}`
+*Waited:* ${waitedHours} hour(s)
+*Timestamp:* ${currentTime} UTC
+
+<${env.BUILD_URL}|Jenkins Build>"""
+
+                    slackSend(channel: slackChannel,
+                              color: 'warning',
+                              message: message)
+                }
+            }
+        },
+        failFast: false
+    )
+
+    // Abort after globalLock exits so the device is released first.
+    if (state.acquired) {
+        error("hwmux access obtained for ${deviceGroup}; aborting after Slack notification")
+    }
+}
+
 def execute_sanity_tests(nomadNode, deviceGroup, deviceGroupId, appName, matterType, board, wifi_module, branchName, buildNumber)
 {
     def failed_test_results = [failedTests: [], failedCount: 0]
@@ -549,17 +616,56 @@ def trigger_sqa_pipelines()
     }
 }
 /**
+ * Shared actionWithRetry timing (also reported in hwmux probe startup Slack).
+ */
+def getActionWithRetryConfig()
+{
+    return [
+        retryCountStart: 0,
+        abortStepTimeHours: 6,
+        overallTimeoutHours: 18,
+        maxRetryCount: 10,
+    ]
+}
+
+/**
+ * Dummy Slack at probe start to verify channel wiring and report timeout config.
+ */
+def notify_hwmux_probe_run_started()
+{
+    def cfg = getActionWithRetryConfig()
+    def currentTime = new Date().format("yyyy-MM-dd HH:mm:ss", TimeZone.getTimeZone('UTC'))
+    def message = """hwmux probe run started
+
+*Run:* Matter Extension | `${env.BRANCH_NAME}` | #${env.BUILD_NUMBER}
+*Timestamp:* ${currentTime} UTC
+
+*actionWithRetry config:*
+• retryCount (start): `${cfg.retryCountStart}`
+• abortStepTime: `${cfg.abortStepTimeHours}` hour(s)
+• overall timeout: `${cfg.overallTimeoutHours}` hour(s)
+• maxRetryCount: `${cfg.maxRetryCount}`
+
+<${env.BUILD_URL}|Jenkins Build>"""
+
+    slackSend(channel: 'mtr-jenkins-hwmux-issue-update',
+              color: '#439FE0',
+              message: message)
+}
+
+/**
  * Take a Jenkins action (closure) such as node(){} and retry it in the event
  * of an exception where we think the node was reclaimed by AWS or otherwise
  * crashed
  */
 def actionWithRetry(Closure action)
 {
-    def retryCount = 0
-	def abortStepTime = 2
-    timeout(time: 2, unit: 'HOURS')
+    def cfg = getActionWithRetryConfig()
+    def retryCount = cfg.retryCountStart
+	def abortStepTime = cfg.abortStepTimeHours
+    timeout(time: cfg.overallTimeoutHours, unit: 'HOURS')
     {
-	    while(retryCount <= 5)
+	    while(retryCount <= cfg.maxRetryCount)
 	    {
 	        try
 	        {
@@ -597,9 +703,9 @@ def actionWithRetry(Closure action)
 	                !totalError.contains('Unable to create live FilePath')        &&
 					!totalError.contains('StringIndexOutOfBoundsException')       &&
 	                !totalError.contains('MissingContextVariableException') )     ||
-	                retryCount == 5)
+	                retryCount == cfg.maxRetryCount)
 	            {
-					if(retryCount == 5)
+					if(retryCount == cfg.maxRetryCount)
 	            	{
 	            		echo "Retry count limit reached for AWS issues, throwing exception"
 	                	throw ex
