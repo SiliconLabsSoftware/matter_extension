@@ -12,8 +12,8 @@ if(env.BRANCH_NAME == 'main'){
 properties(pipelineProperties)
 
 // Artifact source for CI tests (uploaded by another branch/build).
-def artifact_branch_name = "PR-1369"
-def artifact_build_number = "1"
+def artifact_branch_name = "release_2.10-1.6.1"
+def artifact_build_number = "103"
 
 pipeline
 {
