@@ -69,6 +69,7 @@ component:
   - { id: matter_platform_mg }
   - { id: matter_groups }
   - { id: matter_group_key_mgmt }
+  - { id: matter_groupcast }
   - { id: matter_descriptor }
   - { id: matter_localization_configuration }
   - { id: matter_crypto }
