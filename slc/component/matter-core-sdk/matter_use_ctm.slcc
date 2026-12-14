@@ -16,6 +16,8 @@ requires:
   # this component supplies the stub headers and STACK_TYPES_HEADER.
   - name: common_token_manager_compatibility
     condition: [device_series_2]
+  - name: common_token_manager_upgradable
+    condition: [device_series_3]
 # Series 2 CTM static/manufacturing code calls MSC_Init/WriteWord/Deinit. Those symbols
 # come from em_msc.c, which emlib_msc deliberately omits under trustzone_nonsecure.
 conflicts:

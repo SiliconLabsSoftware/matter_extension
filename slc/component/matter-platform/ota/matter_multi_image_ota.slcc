@@ -12,7 +12,7 @@ requires:
   - name: matter
   - name: matter_provision_channel
   - name: bootloader_interface
-    condition: [matter_platform_mg, device_series_2]
+    condition: [matter_platform_mg]
   - name: bootloader_interface_s3
     condition: [matter_platform_mg, device_series_3]
   - name: matter_provision_channel
