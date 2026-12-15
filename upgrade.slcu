@@ -391,6 +391,11 @@ upgrade:
           - matter_platform_low_power
         add:
           - id: matter_em2
+      - trigger: matter_rail_lib_multiprotocol_sixg301
+        description: >
+          Remove the matter_rail_lib_multiprotocol_sixg301 hotfix. The fix is now in RAIL.
+        remove:
+           - id: matter_rail_lib_multiprotocol_sixg301
     configuration:
       - name: CHIP_CONFIG_PERSIST_SUBSCRIPTIONS
         replacement: CHIP_CONFIG_PERSIST_SUBSCRIPTIONS
