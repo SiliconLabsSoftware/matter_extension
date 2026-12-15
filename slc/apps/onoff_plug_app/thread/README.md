@@ -82,9 +82,10 @@ This sample app works out of the box with no additional configuration required. 
    **Other:** The device can also be provisioned and controlled using the Python controller, Android, or iOS app.
 
 4. Control the plug:
+   <!-- renode-demo -->
    ```shell
-   chip-tool onoff on 1 1
-   chip-tool onoff off 1 1
+   chip-tool onoff on 101 1
+   chip-tool onoff off 101 1
    ```
 
 **Button and LED reference:**

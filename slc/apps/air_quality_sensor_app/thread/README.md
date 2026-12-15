@@ -81,11 +81,12 @@ This sample app works out of the box with no additional configuration required. 
    **Other:** The device can also be provisioned and controlled using the Python controller, Android, or iOS app.
 
 4. Read sensor attributes on endpoint 1:
+   <!-- renode-demo -->
    ```shell
-   chip-tool airquality read air-quality 1 1
-   chip-tool temperaturemeasurement read measured-value 1 1
-   chip-tool relativehumiditymeasurement read measured-value 1 1
-   chip-tool carbonmonoxideconcentrationmeasurement read measured-value 1 1
+   chip-tool airquality read air-quality 101 1
+   chip-tool temperaturemeasurement read measured-value 101 1
+   chip-tool relativehumiditymeasurement read measured-value 101 1
+   chip-tool carbonmonoxideconcentrationmeasurement read measured-value 101 1
    ```
 
 **Button and LED reference:**

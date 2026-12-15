@@ -42,7 +42,8 @@ Run the lighting demo from the repository root:
 ```
 
 The harness loads `linux-booted-thread.save`, commissions the device as node
-**101**, runs the lighting_app commands from [`demo_flows.yaml`](harness/demo_flows.yaml),
+**101**, runs the lighting_app commands from the `<!-- renode-demo -->` block in app README files, for example
+[`slc/apps/lighting_app/thread/README.md`](../slc/apps/lighting_app/thread/README.md),
 and exits. The log includes Matter hub and Matter SoC UART output
 (`[matter_hub]:[CLI]:` and `[matter_soc]:[CLI]:`).
 
@@ -268,7 +269,8 @@ finishes.
   artifacts from the triggering run and selects ELFs by board. Each parallel
   job runs one app and board from [`renode_config.py`](harness/renode_config.py),
   loads that board's Renode platform definition, and streams hub and SoC UART
-  logs. Define per-app commands in [`demo_flows.yaml`](harness/demo_flows.yaml).
+  logs. Commands come from the `<!-- renode-demo -->` fence in each app Thread README
+  ([`demo_readme.py`](harness/demo_readme.py)).
 - [Renode Sanity Tests](../.github/workflows/renode-sanity-tests.yaml) runs
   from the source and package-based **Build Dev apps** workflows after the
   lighting app builds. It mirrors the Jenkins sanity suite for `brd4187c`

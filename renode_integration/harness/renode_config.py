@@ -3,7 +3,8 @@
 @file renode_config.py
 @brief Renode test configuration: demo apps, boards, sanity tests, and CI job matrices.
 
-Loads demo_flows.yaml and sanity_flows.yaml and emits the parallel demo or sanity job matrix.
+Loads sanity_flows.yaml and emits the parallel demo or sanity job matrix.
+Demo apps are the Thread READMEs marked for renode-demo.
 """
 
 from __future__ import annotations
@@ -16,8 +17,7 @@ from pathlib import Path
 
 import yaml
 
-with Path(__file__).with_name("demo_flows.yaml").open(encoding="utf-8") as handle:
-    DEMO_FLOWS = yaml.safe_load(handle)
+from demo_readme import EXTRA_DEMO_APP, demo_apps
 
 with Path(__file__).with_name("sanity_flows.yaml").open(encoding="utf-8") as handle:
     SANITY_FLOWS = yaml.safe_load(handle)
@@ -26,10 +26,7 @@ with Path(__file__).with_name("sanity_flows.yaml").open(encoding="utf-8") as han
 SANITY_COMMISSION_TEST = "test_tc_commission"
 SANITY_TESTS = tuple(name for name in SANITY_FLOWS if name != SANITY_COMMISSION_TEST)
 
-DEMO_APPS = tuple(DEMO_FLOWS)
-EXTRA_DEMO_APP = {
-    app: flow["extra_app"] for app, flow in DEMO_FLOWS.items() if flow.get("extra_app")
-}
+DEMO_APPS = demo_apps()
 
 
 @dataclass(frozen=True, slots=True)

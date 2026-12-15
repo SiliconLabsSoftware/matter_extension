@@ -82,10 +82,11 @@ This sample app works out of the box with no additional configuration required. 
    **Other:** The device can also be provisioned and controlled using the Python controller, Android, or iOS app.
 
 4. Control the fan:
+   <!-- renode-demo -->
    ```shell
-   chip-tool fancontrol write fan-mode 1 1 1
-   chip-tool fancontrol read fan-mode 1 1
-   chip-tool fancontrol read fan-mode-sequence 1 1
+   chip-tool fancontrol write fan-mode 1 101 1
+   chip-tool fancontrol read fan-mode 101 1
+   chip-tool fancontrol read fan-mode-sequence 101 1
    ```
 
 **Button and LED reference:**
