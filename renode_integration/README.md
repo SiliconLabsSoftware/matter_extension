@@ -268,8 +268,10 @@ finishes.
   artifacts from the triggering run and selects ELFs by board. Each parallel
   job runs one app and board from [`renode_config.py`](harness/renode_config.py),
   loads that board's Renode platform definition, and streams hub and SoC UART
-  logs through `test_lib`. Renode's own logger is written to `renode_integration/out/logs/`. Failed jobs print that
-  file and upload it as an artifact, and successful jobs delete it. Define
+  logs through `test_lib` in the job console. Renode's own logger
+  is written to `renode_integration/out/logs/`. Failed jobs keep that file,
+  print a one-line pointer to the `renode-log-*` artifact, and upload the log
+  directory. Successful jobs delete the file. Define
   per-app commands in [`demo_flows.yaml`](harness/demo_flows.yaml).
 - [Renode Sanity Tests](../.github/workflows/renode-sanity-tests.yaml) runs
   from the source and package-based **Build Dev apps** workflows after the

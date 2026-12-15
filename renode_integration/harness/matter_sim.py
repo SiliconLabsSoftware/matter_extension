@@ -80,21 +80,19 @@ def attach_renode_log_file() -> None:
 
 
 def finish_renode_log(*, ok: bool) -> None:
-    """On success drop the log file, on failure print it to stderr."""
+    """On success drop the log file, on failure keep it and point to the workflow artifact."""
     path = _renode_log_path()
     if ok:
         path.unlink(missing_ok=True)
         return
     if not path.is_file():
         return
-    print(f"--- Renode log ({path}) ---", file=sys.stderr, flush=True)
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-        if text:
-            print(text, end="" if text.endswith("\n") else "\n", file=sys.stderr, flush=True)
-    except OSError as exc:
-        print(f"(could not read log: {exc})", file=sys.stderr, flush=True)
-    print("--- end Renode log ---", file=sys.stderr, flush=True)
+    print(
+        f"Renode simulator log: {path}. "
+        "Download the renode-log-* artifact from this job for details.",
+        file=sys.stderr,
+        flush=True,
+    )
 
 
 def _register_uart_tester(
