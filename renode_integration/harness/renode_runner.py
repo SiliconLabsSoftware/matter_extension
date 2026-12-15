@@ -308,6 +308,7 @@ def run_sanity_commission(elf: Path, *, board: str, save_path: Path) -> None:
 
 def _run_sanity_test(name: str, checkpoint: Path) -> None:
     """Restore the commissioned checkpoint and run one sanity flow. Exit code reports the result."""
+    os.environ["RENODE_LOG_FILE"] = str((DEFAULT_LOG_DIR / f"{name}.log").resolve())
     try:
         with _thread_session(socket_consoles=False, checkpoint=checkpoint) as (sim, hub):
             sim.soc_uart()
@@ -348,11 +349,7 @@ def run_sanity_tests(
         failed = []
         for name in names:
             print(f"=== Sanity test {name}", flush=True)
-            child_env = os.environ.copy()
-            child_env["RENODE_LOG_FILE"] = str((DEFAULT_LOG_DIR / f"{name}.log").resolve())
-            process = spawn.Process(
-                target=_run_sanity_test, args=(name, checkpoint), env=child_env
-            )
+            process = spawn.Process(target=_run_sanity_test, args=(name, checkpoint))
             process.start()
             process.join()
             if process.exitcode not in (0, _SKIPPED_EXIT):
