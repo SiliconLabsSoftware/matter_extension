@@ -98,7 +98,7 @@ This sample app works out of the box with no additional configuration required. 
    ```shell
    chip-tool occupancysensing read occupancy 101 1
    chip-tool temperaturemeasurement read measured-value 101 2
-   chip-tool relativehumiditymeasurement read measured-value 101 2
+   chip-tool relativehumiditymeasurement read measured-value 101 3
    ```
    Operate on DUT to change the occupancy status by pressing BTN1 and read the occupancy using the above command again.
 
