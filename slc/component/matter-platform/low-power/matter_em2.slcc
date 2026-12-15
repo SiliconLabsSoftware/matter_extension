@@ -4,7 +4,7 @@ description: >
   Dictates exclusion of files to enable low-power mode. This component removes
   Matter Shell, Matter CLI, QR Code, and LCD.
 package: matter
-category: Platform|Low-power
+category: Matter|Platform|Low-power
 quality: production
 metadata:
   sbom:
