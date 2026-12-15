@@ -65,7 +65,7 @@ jobs:
             --save "${{ env.CHECKPOINT }}"
 
       - name: Upload Renode log
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
           name: renode-log-commission
@@ -113,7 +113,7 @@ jobs:
             --checkpoint "${{ env.CHECKPOINT }}"
 
       - name: Upload Renode log
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v7
         with:
           name: renode-log-${{ matrix.sanity-test }}
