@@ -21,6 +21,7 @@ Step keys:
 from __future__ import annotations
 
 import multiprocessing
+import os
 import re
 import sys
 import tempfile
@@ -32,7 +33,14 @@ from typing import Any, NoReturn
 from renode_config import DEMO_FLOWS, SANITY_COMMISSION_TEST, SANITY_FLOWS
 
 import matter_sim
-from matter_sim import DEFAULT_BUNDLE, DEFAULT_UART_TIMEOUT_S, MatterSim, run_shell
+from matter_sim import (
+    DEFAULT_BUNDLE,
+    DEFAULT_LOG_DIR,
+    DEFAULT_UART_TIMEOUT_S,
+    MatterSim,
+    finish_renode_log,
+    run_shell,
+)
 
 import test_lib
 
@@ -305,11 +313,14 @@ def _run_sanity_test(name: str, checkpoint: Path) -> None:
             sim.soc_uart()
             _run_flow(SANITY_FLOWS[name]["steps"], hub)
     except SanitySkip as exc:
+        finish_renode_log(ok=True)
         print(f"Sanity test {name} skipped: {exc}", flush=True)
         sys.exit(_SKIPPED_EXIT)
     except Exception as exc:
         print(f"Sanity test {name} failed: {exc}", file=sys.stderr, flush=True)
+        finish_renode_log(ok=False)
         sys.exit(1)
+    finish_renode_log(ok=True)
     print(f"Sanity test {name} passed", flush=True)
 
 
@@ -337,7 +348,11 @@ def run_sanity_tests(
         failed = []
         for name in names:
             print(f"=== Sanity test {name}", flush=True)
-            process = spawn.Process(target=_run_sanity_test, args=(name, checkpoint))
+            child_env = os.environ.copy()
+            child_env["RENODE_LOG_FILE"] = str((DEFAULT_LOG_DIR / f"{name}.log").resolve())
+            process = spawn.Process(
+                target=_run_sanity_test, args=(name, checkpoint), env=child_env
+            )
             process.start()
             process.join()
             if process.exitcode not in (0, _SKIPPED_EXIT):

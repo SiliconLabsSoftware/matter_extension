@@ -87,3 +87,11 @@ jobs:
             --board "${{ matrix.board }}" \
             --matter-elf "${{ steps.setup.outputs.matter_elf_path }}" \
             --extra-elf "${{ steps.setup.outputs.extra_elf_path }}"
+
+      - name: Upload Renode log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: renode-log-${{ matrix.example-app }}-${{ matrix.board }}
+          path: renode_integration/out/logs/
+          if-no-files-found: ignore
