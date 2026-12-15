@@ -28,7 +28,7 @@ def _parse_args() -> argparse.Namespace:
     demo.add_argument(
         "--app",
         choices=DEMO_APPS,
-        help="Run post-commission steps from demo_flows.yaml",
+        help="Run post-commission steps from the app's Thread README (renode-demo block)",
     )
     demo.add_argument(
         "--extra-elf",

@@ -2,8 +2,8 @@
 @file renode_runner.py
 @brief Run Matter Renode demo flows, sanity tests, and manual provisioning sessions.
 
-Runs demo_flows.yaml and sanity_flows.yaml steps after commissioning, against the bundled
-linux-booted-thread checkpoint. Both files share the step keys below.
+Runs README demo steps and sanity_flows.yaml steps after commissioning, against the bundled
+linux-booted-thread checkpoint. Both use the step keys below.
 
 Step keys:
   command        hub shell command. {var} expands extracted values
@@ -31,7 +31,8 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any, NoReturn
 
-from renode_config import DEMO_FLOWS, SANITY_COMMISSION_TEST, SANITY_FLOWS
+from demo_readme import companion, resolve_demo_steps
+from renode_config import SANITY_COMMISSION_TEST, SANITY_FLOWS
 
 import matter_sim
 from matter_sim import (
@@ -323,34 +324,33 @@ def run_demo(
 ) -> None:
     """Commission, then run the demo flow or an interactive hub session."""
     elf = elf.resolve()
-    flow = DEMO_FLOWS[app] if app else None
-    if flow is None and not interactive:
+    spec = companion(app) if app else None
+    if app is None and not interactive:
         raise ValueError("nothing to run: pass --app or --interactive")
 
-    dual = bool(flow and flow.get("extra_app"))
-    if dual and extra_elf is None:
-        raise ValueError(f"{app} requires its companion ELF ({flow['extra_app']})")
-    if extra_elf is not None and not dual:
+    if spec and extra_elf is None:
+        raise ValueError(f"{app} requires its companion ELF ({spec['extra_app']})")
+    if extra_elf is not None and spec is None:
         raise ValueError("companion ELF supplied for an app without a companion")
 
     with _thread_session(socket_consoles=interactive) as (sim, hub):
-        if dual:
+        if spec:
             # Both ELFs use the same commissioning identity. Pair the light
             # before attaching the switch so discovery has a single candidate.
             sim.attach_matter_soc(
                 board, extra_elf.resolve(), machine_name="matter_soc_light", cli_port=3453
             )
             sim.soc_uart(machine_name="matter_soc_light")
-            _commission(hub, int(flow["light_node"]))
+            _commission(hub, int(spec["light_node"]))
 
-        node_id = int(flow["switch_node"]) if dual else NODE_ID
+        node_id = int(spec["switch_node"]) if spec else NODE_ID
         soc = _attach_and_commission(sim, hub, board, elf, node_id)
 
         if interactive:
             print("Device commissioned. Enter hub shell commands. exit, Ctrl-D, or Ctrl-C to close.")
             matter_sim.interactive_hub(hub, STEP_TIMEOUT_S)
         else:
-            _run_flow(flow["steps"], hub, soc)
+            _run_flow(resolve_demo_steps(app), hub, soc)
 
 
 def run_provision(

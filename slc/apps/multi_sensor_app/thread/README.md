@@ -93,11 +93,12 @@ This sample app works out of the box with no additional configuration required. 
 
    **Other:** The device can also be provisioned and controlled using the Python controller, Android, or iOS app.
 
-4. Read sensor values (example uses node-id 1122):
+4. Read sensor values:
+   <!-- renode-demo -->
    ```shell
-   chip-tool occupancysensing read occupancy 1122 1
-   chip-tool temperaturemeasurement read measured-value 1122 2
-   chip-tool relativehumiditymeasurement read measured-value 1122 2
+   chip-tool occupancysensing read occupancy 101 1
+   chip-tool temperaturemeasurement read measured-value 101 2
+   chip-tool relativehumiditymeasurement read measured-value 101 2
    ```
    Operate on DUT to change the occupancy status by pressing BTN1 and read the occupancy using the above command again.
 
