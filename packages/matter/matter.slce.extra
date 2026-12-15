@@ -417,7 +417,7 @@ extra_files:
   - renode_integration/guest/rootfs-overlay/usr/bin/openssl
   - renode_integration/guest/rootfs-overlay/usr/bin/ot-ctl
   - renode_integration/guest/rootfs-overlay/usr/bin/provision
-  - renode_integration/harness/demo_flows.yaml
+  - renode_integration/harness/demo_readme.py
   - renode_integration/harness/generate_checkpoint.py
   - renode_integration/harness/matter_sim.py
   - renode_integration/harness/renode_config.py
