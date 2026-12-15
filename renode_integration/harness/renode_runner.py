@@ -83,23 +83,24 @@ def _mark_runtime() -> tuple[float, float, str] | None:
     A parse failure prints that text and returns None.
     """
     captured: list[str] = []
-    previous_print = test_lib.debug_print
-    debug_was_on = test_lib._debug_print
+    previous_print = getattr(test_lib, "debug_print", None)
 
     def _capture(message: str, end: str | None = None) -> None:
         captured.append(message)
 
     try:
         test_lib.execute_monitor_command('mach set "matter_hub"')
+        if previous_print is None or not hasattr(test_lib, "mark_test_runtime"):
+            print("Timing: mark_test_runtime unavailable", flush=True)
+            return None
         test_lib.debug_print = _capture
-        test_lib.enable_debug_prints(True)
         test_lib.mark_test_runtime()
     except Exception as exc:
         print(f"Timing: mark_test_runtime failed ({exc})", flush=True)
         return None
     finally:
-        test_lib.debug_print = previous_print
-        test_lib.enable_debug_prints(debug_was_on)
+        if previous_print is not None:
+            test_lib.debug_print = previous_print
 
     text = captured[-1] if captured else ""
     virtual = host = None
