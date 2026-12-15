@@ -24,7 +24,7 @@ include:
       - path: provision/ProvisionChannel.h
       - path: provision/ProvisionStorageWriter.h
       - path: provision/flash/ProvisionStorageCustom.h
-        condition: [matter_provision_flash]
+        condition: [matter_provision_flash, matter_services]
 
 source:
   - path: third_party/matter_sdk/examples/platform/silabs/provision/default/ProvisionStorageWriter.cpp
@@ -33,8 +33,11 @@ source:
     condition: [matter_provision_flash]
   - path: third_party/matter_sdk/examples/platform/silabs/provision/ProvisionStorageCustom.cpp
     condition: [matter_provision_default]
-  - path: third_party/matter_sdk/examples/platform/silabs/provision/flash/ProvisionStorageCustom.cpp
+  - path: third_party/matter_sdk/examples/platform/silabs/provision/ProvisionStorageCustom.cpp
     condition: [matter_provision_flash]
+    unless: [matter_services]
+  - path: third_party/matter_sdk/examples/platform/silabs/provision/flash/ProvisionStorageCustom.cpp
+    condition: [matter_provision_flash, matter_services]
   - path: third_party/matter_sdk/examples/platform/silabs/provision/ProvisionChannelEFR32BLE.cpp
     condition: [matter_ble]
   - path: third_party/matter_sdk/examples/platform/silabs/provision/ProvisionChannelSi917BLE.cpp
