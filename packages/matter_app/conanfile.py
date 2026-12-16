@@ -1,10 +1,6 @@
 import os
 import sys
-from conan import ConanFile
-from conan.tools.scm import Git
-from conan.tools.files import copy, update_conandata
-from typing import Iterable, Optional, Generator
-import yaml
+from conan.tools.files import copy
 from pathlib import Path
 
 ## repo_root now provided by shared base recipe (MatterBaseRecipe.repo_root)
@@ -68,11 +64,11 @@ class matter_appRecipe(MatterBaseRecipe):
       "sdkLtsTag": ""
     }
 
-        # Centralized folder reference (mirrors matter recipe pattern). Avoids relying
-        # on self.source_folder so repo-relative operations stay consistent.
-        @property
-        def matter_app_folder(self) -> str:
-                return str(self.repo_root)
+    # Centralized folder reference (mirrors matter recipe pattern). Avoids relying
+    # on self.source_folder so repo-relative operations stay consistent.
+    @property
+    def matter_app_folder(self) -> str:
+        return str(self.repo_root)
 
     def requirements(self):
         pass
@@ -132,9 +128,6 @@ class matter_appRecipe(MatterBaseRecipe):
 
 
     def build(self):
-        # Define the source folder for the matter_app component (property-backed)
-        matter_app_folder = self.matter_app_folder
-
         # Define the files to be included in the package
         files_to_package = {"License"}
         git_extra_files = []
@@ -192,7 +185,7 @@ class matter_appRecipe(MatterBaseRecipe):
         for slc_file in root.rglob("*.slc*"):
             if "third_party" in slc_file.parts:
                 continue
-            if not slc_file.suffix in (".slcp", ".slcw"):
+            if slc_file.suffix not in (".slcp", ".slcw"):
                 continue
             rel_path = str(slc_file)
             try:

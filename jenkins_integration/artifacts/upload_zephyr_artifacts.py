@@ -24,12 +24,12 @@ workspace_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath
 if workspace_root not in sys.path:
     sys.path.insert(0, workspace_root)
 
-import jenkins_integration.config as config
-from jenkins_integration.github.github_workflow import (
+import jenkins_integration.config as config  # noqa: E402
+from jenkins_integration.github.github_workflow import (  # noqa: E402
     _make_github_api_request,
     _get_pr_latest_sha,
 )
-from jenkins_integration.artifacts.ubai_client import upload_to_ubai
+from jenkins_integration.artifacts.ubai_client import upload_to_ubai  # noqa: E402
 
 ARTIFACT_NAME = 'dev-artifacts-zephyr'
 WORKFLOW_NAME = 'Build Zephyr'

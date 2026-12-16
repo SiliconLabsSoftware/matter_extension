@@ -1,6 +1,4 @@
 import os
-import sys
-import re
 import yaml
 '''
     This script is to be ran after gen_components.py has been ran to generate the core Matter components. It will modify
@@ -47,7 +45,7 @@ def get_included_dirs(file_path):
                 line = rootDir + "/" + line
                 if line.endswith(".c") or line.endswith(".cpp"):
                     includeDirectories.append(os.path.dirname(line))
-    except:
+    except Exception:
         pass
     return includeDirectories
 def add_key_value_to_yaml(file_path: str, foundIncludesDirs):
@@ -66,7 +64,6 @@ def add_key_value_to_yaml(file_path: str, foundIncludesDirs):
             # Add whole include directory to efr32 components
             if (relFileName in mainComponents):
                 for dir in includeWholeDir:
-                    headers = []
                     relativeDir = dir.replace(rootDir + "/", '')
                     print("Adding directory: " + relativeDir)
                     file_list = []

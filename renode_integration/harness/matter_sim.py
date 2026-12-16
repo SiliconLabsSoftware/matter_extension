@@ -57,7 +57,7 @@ def _bootstrap_default_renode_env() -> None:
 
 _bootstrap_default_renode_env()
 
-import test_lib
+import test_lib  # noqa: E402
 
 
 def _register_uart_tester(

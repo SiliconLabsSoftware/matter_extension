@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 import argparse
-import os
-import sys
-import pathlib
-import re
 
 def append_tag_to_version(filename, version_string, tag):
     with open(filename, 'r') as file:

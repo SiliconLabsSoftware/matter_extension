@@ -28,8 +28,8 @@ jobs:
         with:
           submodules: false
 
-      - name: Install Ruff
-        run: python3 -m pip install ruff==0.14.14
-
       - name: Run Ruff
-        run: ruff check --output-format=github --exclude third_party .
+        uses: astral-sh/ruff-action@v3
+        with:
+          version: "0.14.14"
+          args: "check --output-format=github --exclude third_party"

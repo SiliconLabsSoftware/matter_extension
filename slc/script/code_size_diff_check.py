@@ -30,7 +30,7 @@ def read_csv_data(csv_file):
     with open(csv_file, 'r') as f:
         reader = csv.reader(f)
         # Skip header row
-        header = next(reader, None)
+        next(reader, None)
 
         # Check if file has only header or no content
         has_data = False

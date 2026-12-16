@@ -6,7 +6,6 @@
 
 import os
 import pathlib
-import shutil
 import json
 import yaml
 
@@ -179,7 +178,7 @@ for clustercomponentname in cluster_data.keys():
         clustername = cluster_data[clustercomponentname]["clustername"]
         cluster_data[clustercomponentname]["category"] = namecategories[clustername]["category"]
         cluster_data[clustercomponentname]["name"] = namecategories[clustername]["name"]
-    except:
+    except Exception:
         print("xml not found for", clustercomponentname)
 # Create slcc from the cluster_data dictionary
 component_dir = os.path.join(root, "slc", "component", "matter-clusters")
@@ -194,14 +193,14 @@ for clustercomponentname in sorted(cluster_data.keys()):
             category = cluster_data[clustername.replace("_client", "")]["category"]
         else:
             category = cluster_data[clustercomponentname]["category"]
-    except:
+    except Exception:
         category = "General"
     
     category_str = "category: Clusters|{}".format(category)
     filedata.append(category_str)
     try:
         name = cluster_data[clustercomponentname]["name"].replace("_", " ").replace("matter ", "")
-    except:
+    except Exception:
         name = clustername.replace("_", " ").replace("matter ", "").title()
     if "ota" in clustername:
         name = name.replace('Ota', 'OTA')
@@ -371,7 +370,7 @@ for clustercomponentname in sorted(cluster_data.keys()):
     try:
         # Try to get the cluster code by converting the name to lowercase
         clusterCode = cluster_data[clustercomponentname]["name"].lower()
-    except:
+    except Exception:
         # If an exception occurs, generate the cluster code by replacing parts of the cluster name
         clusterCode = clustername.replace("matter_", "")
         clusterCode = clusterCode.replace("_", " ")

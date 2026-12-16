@@ -4,7 +4,6 @@ import pathlib
 import re
 from ruamel.yaml import YAML
 import ruamel
-from collections import OrderedDict
 
 include_reg_type1 = re.compile('#include ("|<).*?("|>)')
 include_reg_type2 = re.compile('#include (").*?(")')
@@ -167,7 +166,7 @@ def find_headers_in_file(file, header_file_list):
             else:
                 print('\t' + header_name)
                 if not (header_name.endswith('h') or header_name.endswith('hpp') or header_name.endswith('ipp')):
-                    if (header_name not in header_macros.keys()) and not (' ' in header_name):
+                    if (header_name not in header_macros.keys()) and ' ' not in header_name:
                         print("New MACRO found: " + header_name)
 
                 elif header_map.__len__() == 0:
@@ -185,7 +184,6 @@ def resolve_header_file(header_map, header_file_list, header_list):
     headers_found = 0
     global matter_component
     global headers_not_mapped
-    temp_list = []
     additional_relpaths = ['lib/core/', 'lib/asn1/', 'app/MessageDef/', 'protocols/user_directed_commissioning/',
                            'protocols/bdx/', 'app/util/', 'access/examples/', 'setup_payload/', 'platform/silabs/', 'credentials/examples/', 'lib/support/']
 
@@ -250,7 +248,6 @@ def update(inc_dir, val, file):
     full_path = inc_dir + '/' + val
 
     for x in range(0, len(full_path.split('/')) - 1):
-        val_ = val.split('/')[:-(x+1)]
         include_dir_val = ''
         for i in range(0, len(full_path.split('/')[:-(x+1)])):
             include_dir_val += full_path.split('/')[:-1][i] + "/"
@@ -429,9 +426,7 @@ def scrape_component(file):
     with open(str(file), 'r') as slc_file:
 
         global matter_component
-        parent_dir = str(os.path.dirname(file))
         matter_component = YAML().load(slc_file)
-        file_list = []
 
         if 'source' not in matter_component or 'include' not in matter_component:
             return
@@ -550,7 +545,7 @@ def update_components():
 def main(params):
 
     zap_generated_dir = None
-    if params != None:
+    if params is not None:
         if os.path.isdir(params):
 
             if os.path.isabs(params):

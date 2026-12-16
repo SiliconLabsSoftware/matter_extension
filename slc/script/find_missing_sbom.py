@@ -25,7 +25,6 @@ Detection rules:
   A file is considered to REQUIRE sbom if it contains a reference to at least one C/C++ source/header file extension (.c, .cpp, .h). Required means metadata.sbom must exist as a mapping and include 'license'. Parse errors count as missing if the file requires sbom. Files without source references are ignored.
 """
 from __future__ import annotations
-import sys
 import argparse
 import logging
 import re
@@ -68,14 +67,14 @@ def has_sbom_with_license(text: str) -> tuple[bool, str | None]:
         except Exception as e:
             return False, f"YAML parse error: {e}"
     else:
-        lines = [l.strip() for l in text.splitlines()]
-        meta_idx = next((i for i,l in enumerate(lines) if l.startswith("metadata:")), -1)
+        lines = [line.strip() for line in text.splitlines()]
+        meta_idx = next((i for i, line in enumerate(lines) if line.startswith("metadata:")), -1)
         if meta_idx == -1:
             return False, None
-        sbom_idx = next((i for i,l in enumerate(lines[meta_idx+1:meta_idx+50]) if l.startswith("sbom:")), -1)
+        sbom_idx = next((i for i, line in enumerate(lines[meta_idx+1:meta_idx+50]) if line.startswith("sbom:")), -1)
         if sbom_idx == -1:
             return False, None
-        license_present = any("license:" in l for l in lines[meta_idx+1:meta_idx+100])
+        license_present = any("license:" in line for line in lines[meta_idx+1:meta_idx+100])
         return (license_present, None if license_present else "sbom present but license missing")
     if not isinstance(data, dict):
         return False, "Top-level YAML is not a mapping"

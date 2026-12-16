@@ -38,7 +38,7 @@ workspace_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath
 if workspace_root not in sys.path:
     sys.path.insert(0, workspace_root)
 
-from jenkins_integration.utils import parse_arguments, get_dev_workflow_info, artifacts_already_uploaded, process_artifacts
+from jenkins_integration.utils import parse_arguments, get_dev_workflow_info, artifacts_already_uploaded, process_artifacts  # noqa: E402
 
 
 def main():

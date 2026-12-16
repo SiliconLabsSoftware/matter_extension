@@ -19,10 +19,10 @@ workspace_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath
 if workspace_root not in sys.path:
     sys.path.insert(0, workspace_root)
 
-import jenkins_integration.config as config
-from jenkins_integration.github.github_workflow import _make_github_api_request
-from jenkins_integration.artifacts.ubai_client import upload_to_ubai
-from jenkins_integration.artifacts.artifactory_client import upload_to_artifactory
+import jenkins_integration.config as config  # noqa: E402
+from jenkins_integration.github.github_workflow import _make_github_api_request  # noqa: E402
+from jenkins_integration.artifacts.ubai_client import upload_to_ubai  # noqa: E402
+from jenkins_integration.artifacts.artifactory_client import upload_to_artifactory  # noqa: E402
 
 
 def _get_matter_extension_version():
@@ -119,7 +119,7 @@ def upload_binaries_individually_to_ubai(binaries_folder, branch_name, build_num
         RuntimeError: If upload fails
     """
     _validate_binaries_upload_parameters(binaries_folder, branch_name, build_number)
-    print(f"Starting individual binary uploads")
+    print("Starting individual binary uploads")
     
     try:
         for artifact in os.listdir(binaries_folder):
@@ -320,7 +320,7 @@ def _create_filtered_artifact(artifact_file, artifact_name):
         base_folder = f"extension.matter_{version}/demos"
         
         print(f"Creating filtered artifact {filtered_artifact_name} with structure {base_folder}/")
-        print(f"Including only .s37, .asset, and .rps files")
+        print("Including only .s37, .asset, and .rps files")
         
         with zipfile.ZipFile(artifact_file, 'r') as source_zip:
             with zipfile.ZipFile(filtered_artifact_file, 'w', zipfile.ZIP_DEFLATED) as filtered_zip:

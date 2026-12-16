@@ -166,7 +166,7 @@ class MatterEnvSetup:
     def download_and_extract_slt_cli(self):
         """Download and extract SLT CLI tool."""
         if not os.path.isfile(self.slt_cli_path):
-            logging.info(f"Downloading and unzipping slt-cli...")
+            logging.info("Downloading and unzipping slt-cli...")
             slt_zip_path = os.path.join(self.tools_folder_path, "slt.zip")
             try:
                 self._download_file(self.slt_cli_url, slt_zip_path)

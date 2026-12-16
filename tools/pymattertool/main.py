@@ -95,13 +95,13 @@ if Args.endpoint:
     utils.print_blue(f"Set endpoint value to {str(Args.endpoint)}")
     MatterTool.ENDPOINT = Args.endpoint
 if Args.dataset:
-    utils.print_blue(f"Set OpenThread dataset value.")
+    utils.print_blue("Set OpenThread dataset value.")
     MatterTool.THREAD_DATA_SET = Args.dataset
 if Args.ssid:
     utils.print_blue(f"Set WiFi network SSID value to {Args.ssid}")
     MatterTool.SSID = Args.ssid
 if Args.password:
-    utils.print_blue(f"Set WiFi password value.")
+    utils.print_blue("Set WiFi password value.")
     MatterTool.WIFI_PW = Args.password
 if Args.cmd and len(Args.cmd) > 0:
     for argIdx, arg in enumerate(Args.cmd):
