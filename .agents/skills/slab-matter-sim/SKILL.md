@@ -1,6 +1,6 @@
 ---
 name: slab-matter-sim
-description: Commission and control simulated Matter-over-Thread devices in Renode. Only a fixed matrix of demo apps and boards is supported, and the matrix is read-only: never edit it or create Renode platforms to make a target pass. Read this skill and run its `check` command before any other action, including listing builds, checking the Renode bundle, or installing dependencies. If physical hardware versus simulation is unclear, ask the user first.
+description: Commission and control simulated Matter-over-Thread devices in Renode. Use only when the user asks for Renode or simulation, or the conversation already established a Renode target. A board, app, or ELF alone does not imply simulation. If the request does not say physical hardware or simulation, ask the user which one and run nothing until they answer. Once simulation is chosen, run this skill's `check` command before any other action. The demo matrix is read-only, so never edit it or create Renode platforms to make a target pass.
 ---
 
 # Matter over Thread in Renode
@@ -9,7 +9,7 @@ description: Commission and control simulated Matter-over-Thread devices in Reno
 
 Use the user's request and the conversation about this device to identify the intended environment. A board ID, app name, or firmware ELF can describe either environment.
 
-- **Ambiguous:** Ask “Do you want to commission this app on physical hardware or in the Renode simulator?” and wait for the answer. This question is the entire next action. Project discovery, matrix checks, bundle fetches, and hub connections all wait until the user chooses.
+- **Ambiguous:** Ask “Do you want to commission this app on physical hardware or in the Renode simulator?” and wait for the answer. This question is the entire next action. A request such as "commission brd4187c lighting app" is ambiguous. The `check` command, project discovery, bundle fetches, and hub connections all wait until the user chooses.
 - **Physical hardware:** Use the physical commissioning workflow (`slab-matter-hub` for a Raspberry Pi Matter Hub).
 - **Renode:** Continue below when the user requests simulation or refers to an already established Renode target.
 
@@ -19,7 +19,7 @@ Commission only when the user explicitly asks to commission or pair. A launch-on
 
 **Simulation supports only Matter over Thread.** If the request specifies Matter over Wi-Fi or another unsupported protocol, explain the limitation and stop before setup.
 
-Take the app and board from the request or the conversation. The app ID is its directory name under `slc/apps`. Normalize spelling only, for example "zigbee light" to `zigbee_light` or "BRD4407A" to `brd4407a`. Never map the request to a similar app. Ask the user if either identifier is missing or ambiguous.
+Take the app and board from the request or the conversation. The app ID is its directory name under `slc/apps`. Normalize spelling only, for example "lighting app" to `lighting_app`, "zigbee light" to `zigbee_light`, or "BRD4407A" to `brd4407a`. Never map the request to a similar app. Ask the user if either identifier is missing or ambiguous.
 
 Then run this from the repository root as the first and only command of the validation step. It needs only the Python standard library, so no environment setup comes before it:
 
