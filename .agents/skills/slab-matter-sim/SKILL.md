@@ -21,9 +21,9 @@ Commission only when the user explicitly asks to commission or pair. A launch-on
 
 During validation, limit file reads and searches to the two matrix sources below. Use the app and board supplied in the request or already established in the conversation. Normalize spelling only (for example, spaces to underscores in an app ID). Ask the user if an identifier or protocol is ambiguous.
 
-1. Look for the requested app among the **top-level keys** of [demo_flows.yaml](../../../renode_integration/harness/demo_flows.yaml). Zero matching keys ends the request immediately. SDK examples, cluster definitions, and build artifacts cannot establish demo coverage.
-2. Look for the **exact requested board ID** in the `board` field of `DEMO_TARGETS` in [renode_config.py](../../../renode_integration/harness/renode_config.py). Zero matching boards ends the request immediately, even when the app key matched. Reply that the requested board is outside the Renode demo matrix. Do not inspect or fetch a bundle to search for a platform REPL, check whether firmware could build, or use an ELF from another board.
-3. Once both identifiers match, confirm they form a single-device entry in `matrix_include()`. An app with an `extra_app` requires a companion device.
+1. Check that `slc/apps/<app>/thread/README.md` exists and contains a line that is exactly `<!-- renode-demo -->`. [demo_readme.py](../../../renode_integration/harness/demo_readme.py) defines the demo apps this way. A missing README or marker ends the request immediately. SDK examples, cluster definitions, and build artifacts cannot establish demo coverage.
+2. Look for the **exact requested board ID** in the `board` field of `DEMO_TARGETS` in [renode_config.py](../../../renode_integration/harness/renode_config.py). Zero matching boards ends the request immediately, even when the app matched. Reply that the requested board is outside the Renode demo matrix. Do not inspect or fetch a bundle to search for a platform REPL, check whether firmware could build, or use an ELF from another board.
+3. Once both identifiers match, confirm they form a single-device entry in `matrix_include()`. An app listed in `_COMPANIONS` in demo_readme.py requires a companion device.
 
 Apply the first matching rule:
 
@@ -64,10 +64,10 @@ python3 -m pip install --no-deps -e renode_integration/out/bundle/test_lib
 Use [session.py](scripts/session.py) from the repository root with the harness Python environment. After target validation and setup, run:
 
 ```sh
-python3 .agents/skills/slab-matter-sim/scripts/session.py commission --board <matched-board> --elf "<path-to-elf>"
+python3 .agents/skills/slab-matter-sim/scripts/session.py commission --app <matched-app> --board <matched-board> --elf "<path-to-elf>"
 ```
 
-The wrapper starts a dedicated session, calls the harness's single-device commissioning helper, and returns as soon as pairing succeeds or fails. Use the app name during matrix validation and ELF selection only. Run the commissioning command in the agent’s visible terminal with live output enabled. The wrapper streams the harness log to stdout while it waits for the pairing result. Report the result, the commissioning evidence printed by the wrapper, and the full session log path. Save the returned session socket path and node ID for follow-ups. On failure, report the error and wait for an explicit retry request.
+The wrapper rejects app and board pairs outside the single-device rows of `matrix_include()`, starts a dedicated session, calls the harness's single-device commissioning helper, and returns as soon as pairing succeeds or fails. Run the commissioning command in the agent’s visible terminal with live output enabled. The wrapper streams the harness log to stdout while it waits for the pairing result. Report the result, the commissioning evidence printed by the wrapper, and the full session log path. Save the returned session socket path and node ID for follow-ups. On failure, report the error and wait for an explicit retry request.
 
 For every control request, use the same interpreter and wrapper. Pass the saved session path after the subcommand. The wrapper owns the guest UART and waits for each guest command's return code. Use this interface for all commands across turns. No terminal attachment, TCP console, sleep interval, or log polling is needed.
 

@@ -115,7 +115,7 @@ def wait_for_shell_after_error(hub):
         raise RuntimeError("Missing shell readiness marker")
 
 
-def serve(path, board, elf):
+def serve(path, app, board, elf):
     # The parent passes a socket as stdin for the worker to report pairing status.
     with socket.socket(fileno=0) as startup, ExitStack() as clients:
         recipient = startup
@@ -123,8 +123,14 @@ def serve(path, board, elf):
             sys.path.insert(0, str(HARNESS))
             from renode_config import matrix_include
 
-            if not any(row["board"] == board and not row["extra-app"] for row in matrix_include()):
-                raise ValueError(f"Unsupported single-device board: {board}")
+            row = next(
+                (r for r in matrix_include() if r["example-app"] == app and r["board"] == board),
+                None,
+            )
+            if row is None:
+                raise ValueError(f"{app} on {board} is outside the Renode demo matrix")
+            if row["extra-app"]:
+                raise ValueError(f"{app} requires a companion device ({row['extra-app']})")
             from renode_runner import NODE_ID, _attach_and_commission, _thread_session, _run_logged
 
             with socket.socket(socket.AF_UNIX) as listener:
@@ -187,7 +193,7 @@ def start_session_worker(args):
             ) as log:
                 print(f"Renode session log: {log.name}", flush=True)
                 process = subprocess.Popen(
-                    [sys.executable, "-u", __file__, "--serve", str(path), args.board, args.elf],
+                    [sys.executable, "-u", __file__, "--serve", str(path), args.app, args.board, args.elf],
                     stdin=worker_socket, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                 )
         except OSError:
@@ -220,10 +226,11 @@ def start_session_worker(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--serve", nargs=3, metavar=("PATH", "BOARD", "ELF"),
+    parser.add_argument("--serve", nargs=4, metavar=("PATH", "APP", "BOARD", "ELF"),
                         help="run the internal session worker")
     actions = parser.add_subparsers(dest="action")
     start = actions.add_parser("commission")
+    start.add_argument("--app", required=True)
     start.add_argument("--board", required=True)
     start.add_argument("--elf", required=True)
     chip = actions.add_parser("chip-tool")
@@ -234,8 +241,8 @@ def main():
     if args.serve:
         if args.action:
             parser.error("--serve cannot be combined with a subcommand")
-        path, board, elf = args.serve
-        serve(Path(path), board, elf)
+        path, app, board, elf = args.serve
+        serve(Path(path), app, board, elf)
         return 0
     if not args.action:
         parser.error("a subcommand is required")
