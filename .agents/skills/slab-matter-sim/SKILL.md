@@ -1,6 +1,6 @@
 ---
 name: slab-matter-sim
-description: Commission and control simulated Matter-over-Thread devices in Renode. Only a fixed matrix of demo apps and boards is supported. Read this skill and run its `check` command before any other action, including listing builds, checking the Renode bundle, or installing dependencies. If physical hardware versus simulation is unclear, ask the user first.
+description: Commission and control simulated Matter-over-Thread devices in Renode. Only a fixed matrix of demo apps and boards is supported, and the matrix is read-only: never edit it or create Renode platforms to make a target pass. Read this skill and run its `check` command before any other action, including listing builds, checking the Renode bundle, or installing dependencies. If physical hardware versus simulation is unclear, ask the user first.
 ---
 
 # Matter over Thread in Renode
@@ -29,7 +29,7 @@ python3 .agents/skills/slab-matter-sim/scripts/session.py check --app <app> --bo
 
 The check accepts a single-device app whose `slc/apps/<app>/thread/README.md` has the `<!-- renode-demo -->` marker ([demo_readme.py](../../../renode_integration/harness/demo_readme.py)), on a board in `DEMO_TARGETS` ([renode_config.py](../../../renode_integration/harness/renode_config.py)).
 
-- **Nonzero exit:** Relay the message to the user and end the turn. The target is unsupported even if a built ELF for it exists under `out/`, the app runs over Thread, or the board has a Renode platform. Do not list builds, check or fetch the bundle, install dependencies, or substitute another app or board. Wait for the user to choose a supported target.
+- **Nonzero exit:** Relay the message to the user and end the turn. The target is unsupported even if a built ELF for it exists under `out/`, the app runs over Thread, or the board has a Renode platform. Do not list builds, check or fetch the bundle, install dependencies, or substitute another app or board. Never edit `renode_config.py`, `demo_readme.py`, or app READMEs, and never create or modify REPL or bundle files, to make the check pass. Adding a target to the demo matrix or creating a board platform (for example with `renode-custom-hardware`) is separate engineering work outside this skill. Mention it only as what support would require, and start it only if the user asks for it in a separate request. Wait for the user to choose a supported target.
 - **Exit 0:** Continue below.
 
 The check defines this skill's support boundary for every harness mode, including `--interactive`.

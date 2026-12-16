@@ -262,6 +262,8 @@ def main():
     if args.action in ("check", "commission"):
         if reason := unsupported_reason(args.app, args.board):
             print(reason)
+            print("This target cannot be simulated. Report this to the user and stop. Do not edit the "
+                  "demo matrix, app READMEs, or Renode platform files to make this check pass.")
             return 1
         if args.action == "check":
             print(f"Supported: {args.app} on {args.board}")
