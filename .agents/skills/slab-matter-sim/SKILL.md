@@ -1,6 +1,6 @@
 ---
 name: slab-matter-sim
-description: Commission and control simulated Matter-over-Thread devices in Renode. If a commissioning request leaves physical hardware versus simulation unclear, ask the user before any discovery or setup. Renode supports only Thread targets in the current demo matrix.
+description: Commission and control simulated Matter-over-Thread devices in Renode. Only a fixed matrix of demo apps and boards is supported. Read this skill and run its `check` command before any other action, including listing builds, checking the Renode bundle, or installing dependencies. If physical hardware versus simulation is unclear, ask the user first.
 ---
 
 # Matter over Thread in Renode
@@ -17,26 +17,26 @@ Commission only when the user explicitly asks to commission or pair. A launch-on
 
 ## Validate the requested target before setup
 
-**Simulation supports only Matter over Thread.** If the request specifies Matter over Wi-Fi or another unsupported protocol, explain the limitation and stop before setup, even if the app and board are listed. For Thread requests, finish the read-only app and board checks below before starting setup.
+**Simulation supports only Matter over Thread.** If the request specifies Matter over Wi-Fi or another unsupported protocol, explain the limitation and stop before setup.
 
-During validation, limit file reads and searches to the two matrix sources below. Use the app and board supplied in the request or already established in the conversation. Normalize spelling only (for example, spaces to underscores in an app ID). Ask the user if an identifier or protocol is ambiguous.
+Take the app and board from the request or the conversation. The app ID is its directory name under `slc/apps`. Normalize spelling only, for example "zigbee light" to `zigbee_light` or "BRD4407A" to `brd4407a`. Never map the request to a similar app. Ask the user if either identifier is missing or ambiguous.
 
-1. Check that `slc/apps/<app>/thread/README.md` exists and contains a line that is exactly `<!-- renode-demo -->`. [demo_readme.py](../../../renode_integration/harness/demo_readme.py) defines the demo apps this way. A missing README or marker ends the request immediately. SDK examples, cluster definitions, and build artifacts cannot establish demo coverage.
-2. Look for the **exact requested board ID** in the `board` field of `DEMO_TARGETS` in [renode_config.py](../../../renode_integration/harness/renode_config.py). Zero matching boards ends the request immediately, even when the app matched. Reply that the requested board is outside the Renode demo matrix. Do not inspect or fetch a bundle to search for a platform REPL, check whether firmware could build, or use an ELF from another board.
-3. Once both identifiers match, confirm they form a single-device entry in `matrix_include()`. An app listed in `_COMPANIONS` in demo_readme.py requires a companion device.
+Then run this from the repository root as the first and only command of the validation step. It needs only the Python standard library, so no environment setup comes before it:
 
-Apply the first matching rule:
+```sh
+python3 .agents/skills/slab-matter-sim/scripts/session.py check --app <app> --board <board>
+```
 
-1. **Requested app absent, even on a listed board:** Report the unsupported app and end the request.
-2. **Requested board absent, even for a listed app:** Report the unsupported board and end the request.
-3. **Exact single-device row missing or unverified:** Report the missing match or ask for the missing identifier, then wait.
-4. **Exact single-device row confirmed:** Proceed with the requested commissioning.
+The check accepts a single-device app whose `slc/apps/<app>/thread/README.md` has the `<!-- renode-demo -->` marker ([demo_readme.py](../../../renode_integration/harness/demo_readme.py)), on a board in `DEMO_TARGETS` ([renode_config.py](../../../renode_integration/harness/renode_config.py)).
 
-For any stop outcome, the next action is a reply to the user. Do not check or fetch the bundle, locate or build an ELF, or try another commissioning path. The matrix defines this skill’s support boundary for every harness mode, including `--interactive`. Even if a custom ELF might run, wait for the user to choose a supported target before setup.
+- **Nonzero exit:** Relay the message to the user and end the turn. The target is unsupported even if a built ELF for it exists under `out/`, the app runs over Thread, or the board has a Renode platform. Do not list builds, check or fetch the bundle, install dependencies, or substitute another app or board. Wait for the user to choose a supported target.
+- **Exit 0:** Continue below.
+
+The check defines this skill's support boundary for every harness mode, including `--interactive`.
 
 ## Prepare for commissioning
 
-Enter this section only after an explicit commissioning request and a confirmed matrix match for the requested single-device app and board. State the matched IDs before checking the bundle, fetching artifacts, installing dependencies, building, or launching Renode.
+Enter this section only after an explicit commissioning request and a passing `check` for the requested app and board.
 
 Work from the Matter extension repository root. Resolve the built Thread application ELF for the matched app and board from the request or build context. Ask for the ELF if it is missing.
 
@@ -67,7 +67,7 @@ Use [session.py](scripts/session.py) from the repository root with the harness P
 python3 .agents/skills/slab-matter-sim/scripts/session.py commission --app <matched-app> --board <matched-board> --elf "<path-to-elf>"
 ```
 
-The wrapper rejects app and board pairs outside the single-device rows of `matrix_include()`, starts a dedicated session, calls the harness's single-device commissioning helper, and returns as soon as pairing succeeds or fails. Run the commissioning command in the agent’s visible terminal with live output enabled. The wrapper streams the harness log to stdout while it waits for the pairing result. Report the result, the commissioning evidence printed by the wrapper, and the full session log path. Save the returned session socket path and node ID for follow-ups. On failure, report the error and wait for an explicit retry request.
+The wrapper repeats the target check, starts a dedicated session, calls the harness's single-device commissioning helper, and returns as soon as pairing succeeds or fails. Run the commissioning command in the agent’s visible terminal with live output enabled. The wrapper streams the harness log to stdout while it waits for the pairing result. Report the result, the commissioning evidence printed by the wrapper, and the full session log path. Save the returned session socket path and node ID for follow-ups. On failure, report the error and wait for an explicit retry request.
 
 For every control request, use the same interpreter and wrapper. Pass the saved session path after the subcommand. The wrapper owns the guest UART and waits for each guest command's return code. Use this interface for all commands across turns. No terminal attachment, TCP console, sleep interval, or log polling is needed.
 
