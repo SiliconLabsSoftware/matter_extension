@@ -26,7 +26,6 @@ import jenkins_integration.config as config
 from jenkins_integration.github.github_workflow import _make_github_api_request
 from jenkins_integration.artifacts.artifact_processor import _download_artifact, _extract_artifact
 
-
 COVERAGE_ARTIFACT_GLOB = "lcov-report-*-coverage"
 
 

@@ -59,7 +59,6 @@ _bootstrap_default_renode_env()
 
 import test_lib
 
-
 def _register_uart_tester(
     emulation: object,
     machine_name: str,

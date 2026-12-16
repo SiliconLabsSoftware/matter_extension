@@ -28,7 +28,6 @@ import os
 import sys
 import argparse
 import logging
-import sys
 from io import BufferedWriter
 
 # The prefix represents a base file path commonly found on Windows machines. 

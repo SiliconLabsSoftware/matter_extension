@@ -1,7 +1,3 @@
-import itertools
-import threading
-import time
-import sys
 
 def print_bold(text: str) -> None:
     print('\033[1m' + text + '\033[0m')

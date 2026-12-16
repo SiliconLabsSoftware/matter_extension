@@ -25,9 +25,7 @@ import logging
 import os
 import subprocess
 import sys
-from pathlib import Path
 
-import shutil
 
 from sl_create_new_app import CreateApp
 

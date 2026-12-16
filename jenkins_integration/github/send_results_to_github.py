@@ -36,7 +36,6 @@ if workspace_root not in sys.path:
 
 import jenkins_integration.config as config
 
-
 MAX_RETRIES = 5
 RETRY_DELAY = 300  # seconds
 JOB_NAME = "Wait for Test Results"

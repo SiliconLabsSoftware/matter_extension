@@ -13,7 +13,6 @@ import sys
 def validate_matter_templates():
     Matter_Repo =  str(pathlib.Path(os.path.realpath(__file__)).parent.parent.parent)
     tree = ET.parse(os.path.join(Matter_Repo,'matter_templates.xml'))
-    root = tree.getroot()
     file_data = []
     for descriptors in tree.findall('descriptors'):
         i = descriptors.findall('properties')

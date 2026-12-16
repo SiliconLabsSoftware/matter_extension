@@ -249,7 +249,7 @@ class MatterTool:
             self.PINCODE = Device._pincode
             self.DISCRIMINATOR = Device._discriminator
             self.NODE_ID = Device._node_id
-            utils.print_green(f"Successfully set current device!")
+            utils.print_green("Successfully set current device!")
             print(Device)
             return
 
@@ -397,7 +397,7 @@ class MatterTool:
         self.ErrorInfo(SysCallResult, "Pairing BLE device on WiFi network")
 
     def SendOnOffCmds(self, device: matterdevice.MatterDevice = None) -> None:
-        SysCallResult = self.SystemCall(f"{self.CHIPTOOL_PATH} onoff {self.cmd} {str(self.NODE_ID)} {str(self.ENDPOINT)}", [], shouldValidate=True)
+        self.SystemCall(f"{self.CHIPTOOL_PATH} onoff {self.cmd} {str(self.NODE_ID)} {str(self.ENDPOINT)}", [], shouldValidate=True)
         
     def SendParseSetupPayload(self) -> None:
         SysCallResult = self.SystemCall(f"{self.CHIPTOOL_PATH} payload parse-setup-payload {' '.join(self.OptArgs)}", [])

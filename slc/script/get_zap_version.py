@@ -19,7 +19,6 @@ Arguments:
 """
 
 import os
-import json
 import argparse
 import logging
 from pathlib import Path

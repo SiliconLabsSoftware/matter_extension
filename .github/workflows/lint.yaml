@@ -1,0 +1,34 @@
+name: Python Lint
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "release_*"
+    paths:
+      - "**.py"
+      - "ruff.toml"
+      - ".github/workflows/lint.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: python-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    name: Ruff Python Linter
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Run Ruff
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: "check --output-format=github"

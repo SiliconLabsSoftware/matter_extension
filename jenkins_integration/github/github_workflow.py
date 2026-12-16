@@ -21,7 +21,6 @@ if workspace_root not in sys.path:
 
 import jenkins_integration.config as config
 
-
 def _get_pr_latest_sha(pr_identifier):
     """
     Get the latest commit SHA for a pull request.

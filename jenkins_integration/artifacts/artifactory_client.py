@@ -19,7 +19,6 @@ if workspace_root not in sys.path:
 
 import jenkins_integration.config as config
 
-
 def upload_to_artifactory(filepath, artifact_name, branch_name, build_number):
     """
     Upload an artifact file to Artifactory.

@@ -1,9 +1,6 @@
 import os
 from pathlib import Path
-from conan import ConanFile
-from conan.tools.scm import Git
-from conan.tools.files import copy, update_conandata
-from typing import Iterable, Optional, Generator
+from conan.tools.files import copy
 import sys
 import yaml
 # For logging and error handling, use functions:
@@ -115,7 +112,6 @@ class matterRecipe(MatterBaseRecipe):
 
         # Define the files to be included in the package
         files_to_package = {"License"}
-        extra_files = []
 
         # Process matter.slce.extra (shared helper)
         extra_info = self._process_slce_extra()
@@ -181,7 +177,6 @@ class matterRecipe(MatterBaseRecipe):
 
         # Define the files to be included in the package
         files_to_package = {"License"}
-        extra_files = []
         git_extra_files = []
 
         # Process matter.slce.extra (shared helper)

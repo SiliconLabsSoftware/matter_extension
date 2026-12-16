@@ -40,7 +40,6 @@ if workspace_root not in sys.path:
 
 from jenkins_integration.utils import parse_arguments, get_dev_workflow_info, artifacts_already_uploaded, process_artifacts
 
-
 def main():
     """
     Main entry point for the artifact upload script.

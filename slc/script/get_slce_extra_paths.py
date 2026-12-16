@@ -305,9 +305,6 @@ def main(argv: Iterable[str]) -> int:
             seen.add(p)
             paths.append(p)
 
-    # Representative root for single-root behaviors
-    primary_root = roots[0]
-
     line_ending = "\r\n" if args.newline == "crlf" else "\n"
 
     # Adjust relative paths according to selected base unless absolute was requested
@@ -370,8 +367,8 @@ def main(argv: Iterable[str]) -> int:
             return 6
 
         # Find where to stop (next line that looks like a top-level key 'word:'), skipping any existing generated lines
-        def is_top_level_key(l: str) -> bool:
-            ls = l.lstrip()
+        def is_top_level_key(line: str) -> bool:
+            ls = line.lstrip()
             if ls.startswith('#') or not ls:
                 return False
             return ls.split()[0].endswith(":") and not ls.startswith('-')
