@@ -272,9 +272,8 @@ finishes.
   logs through `test_lib` in the job console. Renode's own logger
   is written to `renode_integration/out/logs/`. Failed jobs keep that file,
   print a one-line pointer to the `renode-log-*` artifact, and upload the log
-  directory. Successful jobs delete the file. Define
-  per-app commands in [`demo_flows.yaml`](harness/demo_flows.yaml). Commands come 
-  from the `<!-- renode-demo -->` fence in each app Thread README
+  directory. Successful jobs delete the file. Commands come from the 
+  `<!-- renode-demo -->` fence in each app Thread README
   ([`demo_readme.py`](harness/demo_readme.py)).
 - [Renode Sanity Tests](../.github/workflows/renode-sanity-tests.yaml) runs
   from the source and package-based **Build Dev apps** workflows after the
