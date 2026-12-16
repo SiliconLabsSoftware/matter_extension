@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 from queue import Full, Queue
+import re
 import select
 import shlex
 import socket
@@ -115,22 +116,32 @@ def wait_for_shell_after_error(hub):
         raise RuntimeError("Missing shell readiness marker")
 
 
-def serve(path, app, board, elf):
+def unsupported_reason(app, board):
+    """Return why app on board is outside the single-device demo matrix, or None."""
+    sys.path.insert(0, str(HARNESS))
+    from demo_readme import companion, demo_apps
+
+    # renode_config needs PyYAML, and this check runs before dependencies are installed.
+    config = (HARNESS / "renode_config.py").read_text(encoding="utf-8")
+    boards = re.findall(r'DemoTarget\("\w+", "(\w+)"\)', config)
+    if not boards:
+        return "Could not read DEMO_TARGETS from renode_config.py"
+    apps = demo_apps()
+    if app not in apps:
+        return f"Unsupported app: {app}. Renode demo apps: {', '.join(apps)}"
+    if board not in boards:
+        return f"Unsupported board: {board}. Renode demo boards: {', '.join(boards)}"
+    if spec := companion(app):
+        return f"Unsupported single-device app: {app} requires a companion device ({spec['extra_app']})"
+    return None
+
+
+def serve(path, board, elf):
     # The parent passes a socket as stdin for the worker to report pairing status.
     with socket.socket(fileno=0) as startup, ExitStack() as clients:
         recipient = startup
         try:
             sys.path.insert(0, str(HARNESS))
-            from renode_config import matrix_include
-
-            row = next(
-                (r for r in matrix_include() if r["example-app"] == app and r["board"] == board),
-                None,
-            )
-            if row is None:
-                raise ValueError(f"{app} on {board} is outside the Renode demo matrix")
-            if row["extra-app"]:
-                raise ValueError(f"{app} requires a companion device ({row['extra-app']})")
             from renode_runner import NODE_ID, _attach_and_commission, _thread_session, _run_logged
 
             with socket.socket(socket.AF_UNIX) as listener:
@@ -193,7 +204,7 @@ def start_session_worker(args):
             ) as log:
                 print(f"Renode session log: {log.name}", flush=True)
                 process = subprocess.Popen(
-                    [sys.executable, "-u", __file__, "--serve", str(path), args.app, args.board, args.elf],
+                    [sys.executable, "-u", __file__, "--serve", str(path), args.board, args.elf],
                     stdin=worker_socket, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                 )
         except OSError:
@@ -226,12 +237,14 @@ def start_session_worker(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--serve", nargs=4, metavar=("PATH", "APP", "BOARD", "ELF"),
+    parser.add_argument("--serve", nargs=3, metavar=("PATH", "BOARD", "ELF"),
                         help="run the internal session worker")
     actions = parser.add_subparsers(dest="action")
+    check = actions.add_parser("check")
     start = actions.add_parser("commission")
-    start.add_argument("--app", required=True)
-    start.add_argument("--board", required=True)
+    for target in (check, start):
+        target.add_argument("--app", required=True)
+        target.add_argument("--board", required=True, type=str.lower)
     start.add_argument("--elf", required=True)
     chip = actions.add_parser("chip-tool")
     chip.add_argument("session")
@@ -241,12 +254,18 @@ def main():
     if args.serve:
         if args.action:
             parser.error("--serve cannot be combined with a subcommand")
-        path, app, board, elf = args.serve
-        serve(Path(path), app, board, elf)
+        path, board, elf = args.serve
+        serve(Path(path), board, elf)
         return 0
     if not args.action:
         parser.error("a subcommand is required")
-    if args.action == "commission":
+    if args.action in ("check", "commission"):
+        if reason := unsupported_reason(args.app, args.board):
+            print(reason)
+            return 1
+        if args.action == "check":
+            print(f"Supported: {args.app} on {args.board}")
+            return 0
         if not Path(args.elf).is_file():
             parser.error("ELF file does not exist")
         status, output = start_session_worker(args)
