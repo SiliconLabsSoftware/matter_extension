@@ -1,13 +1,13 @@
 name: Python Lint
 
 on:
-  push:
   pull_request:
     branches:
       - main
       - "release_*"
     paths:
       - "**.py"
+      - "ruff.toml"
       - ".github/workflows/lint.yaml"
   workflow_dispatch:
 
@@ -31,5 +31,4 @@ jobs:
       - name: Run Ruff
         uses: astral-sh/ruff-action@v4.1.0
         with:
-          version: "0.14.14"
-          args: "check --output-format=github --exclude third_party"
+          args: "check --output-format=github"
