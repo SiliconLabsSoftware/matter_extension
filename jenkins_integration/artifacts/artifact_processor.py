@@ -19,10 +19,10 @@ workspace_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath
 if workspace_root not in sys.path:
     sys.path.insert(0, workspace_root)
 
-import jenkins_integration.config as config  # noqa: E402
-from jenkins_integration.github.github_workflow import _make_github_api_request  # noqa: E402
-from jenkins_integration.artifacts.ubai_client import upload_to_ubai  # noqa: E402
-from jenkins_integration.artifacts.artifactory_client import upload_to_artifactory  # noqa: E402
+import jenkins_integration.config as config
+from jenkins_integration.github.github_workflow import _make_github_api_request
+from jenkins_integration.artifacts.ubai_client import upload_to_ubai
+from jenkins_integration.artifacts.artifactory_client import upload_to_artifactory
 
 
 def _get_matter_extension_version():

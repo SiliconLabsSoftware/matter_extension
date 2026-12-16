@@ -1,0 +1,4 @@
+[lint.per-file-ignores]
+# Imports follow sys.path setup or environment bootstrap
+"jenkins_integration/**" = ["E402"]
+"renode_integration/harness/matter_sim.py" = ["E402"]
