@@ -82,7 +82,12 @@ For Matter customization see also [Custom Matter Device Development](https://doc
 1. Build and flash the bootloader and application to your board using the desired build variant (see Configuration and Setup for build commands).
 2. On startup, the Matter QR code is displayed and the device advertises (e.g. as Silabs-Light) for Matter commissioning.
 3. Commission the device over Thread (e.g. `chip-tool pairing ble-thread 1 hex:<operationalDataset> 20202021 3840`). For concurrent mode, commissioning Matter first is recommended.
-4. Control the light from a Matter controller (e.g. `chip-tool onoff on 1 1`) or from a Zigbee switch (pair the switch with the light).
+4. Control the light from a Matter controller or from a Zigbee switch (pair the switch with the light):
+   <!-- renode-demo -->
+   ```shell
+   chip-tool onoff on 101 1
+   chip-tool onoff off 101 1
+   ```
 
 **Button and LED reference:**
 
