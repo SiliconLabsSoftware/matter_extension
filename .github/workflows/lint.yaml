@@ -29,7 +29,7 @@ jobs:
           submodules: false
 
       - name: Run Ruff
-        uses: astral-sh/ruff-action@v3
+        uses: astral-sh/ruff-action@v4
         with:
           version: "0.14.14"
           args: "check --output-format=github --exclude third_party"
