@@ -1,16 +1,21 @@
 ---
 name: slab-matter-hub
 description: >-
-  Commission and control Silicon Labs Matter over Thread or Wi-Fi end devices through
+  Commission and control physical Silicon Labs Matter over Thread or Wi-Fi end devices through
   the Matter Hub (Raspberry Pi OTBR + chip-tool) via SSH from the developer machine
   (Windows, Linux, or macOS). Requires one-time user Matter Hub SSH setup before
   the agent can run hub.py. Use when the user asks to commission, pair, or control
   a Matter device with chip-tool, mattertool, or the Matter Hub after build/flash.
+  If physical hardware versus Renode is unclear, ask before discovery or setup.
 ---
 
 # Matter Hub chip-tool
 
-## Agent: hub must be configured first (non-negotiable)
+## Resolve the environment before hub setup
+
+Use this workflow when the request or conversation identifies this target as physical hardware. For Renode, use `slab-matter-sim`. A board ID, app name, or ELF alone can describe either environment. If the environment is unclear, ask “Do you want to commission this app on physical hardware or in the Renode simulator?” Wait for the answer before checking the hub, build artifacts, or connected hardware.
+
+## Physical hub setup
 
 Matter Hub access is a **one-time manual setup by the user**. The agent does **not** discover the Raspberry Pi.
 
