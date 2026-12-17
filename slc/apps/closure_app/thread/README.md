@@ -95,8 +95,9 @@ This sample app works out of the box with no additional configuration required. 
 4. Control the device. For sample endpoint configuration, see [Closure Sample Endpoint](/slc/image/closure-sample-endpoint.png).
 
    **Closure control (chip-tool)** (after commissioning, use your node-id if different from 1):
+   <!-- renode-demo -->
    ```shell
-   chip-tool closurecontrol read cluster-revision 1 1
+   chip-tool closurecontrol read cluster-revision 101 1
    ```
 
 **Button and LED reference:**

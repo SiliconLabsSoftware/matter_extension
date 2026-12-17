@@ -54,9 +54,10 @@ This sample app works out of the box with no additional configuration required. 
 2. On startup, the device advertises over BLE and shows the Matter QR code if the display is enabled.
 3. Commission the device using chip-tool, Simplicity Connect, or another Matter controller (e.g. `chip-tool pairing ble-thread 1 hex:<operationalDataset> 20202021 3840`).
 4. Verify connectivity with diagnostic reads on the root endpoint:
+   <!-- renode-demo -->
    ```shell
-   chip-tool generaldiagnostics read network-interfaces 1 0
-   chip-tool threadnetworkdiagnostics read network-name 1 0
+   chip-tool generaldiagnostics read network-interfaces 101 0
+   chip-tool threadnetworkdiagnostics read network-name 101 0
    ```
 
 **Button and LED reference:**
