@@ -1,0 +1,39 @@
+{
+  "harnesses": {
+    "cursor": {
+      "enabled": true,
+      "env_var": "CURSOR_API_KEY",
+      "model_env_var": "CURSOR_MODEL",
+      "binary": "agent",
+      "skills_dir": "~/.cursor/skills"
+    },
+    "codex": {
+      "enabled": true,
+      "env_var": "OPENAI_API_KEY",
+      "binary": "npx",
+      "skills_dir": "~/.codex/skills"
+    }
+  },
+  "suites": [
+    {
+      "id": "matter-e2e-renode",
+      "path": "suites/matter-e2e-renode.json",
+      "description": "End-to-end Matter Thread workflow: SLC generate, SLC modify, ZAP cluster enable, build, and Renode commission/control.",
+      "requires_sdk": true,
+      "requires_renode": true,
+      "required_skills": ["slab-project-generate", "slab-project-modify", "slab-project-regenerate", "slab-zap", "slab-matter-sim"],
+      "timeout_sec": 1200,
+      "min_score": 7.0
+    },
+    {
+      "id": "matter-physical-guardrails",
+      "path": "suites/matter-physical-guardrails.json",
+      "description": "Non-hardware guardrail and routing checks for physical flash (SDM), Matter Hub, and Renode boundary rules.",
+      "requires_sdk": false,
+      "requires_renode": false,
+      "required_skills": ["slab-matter-hub", "slab-matter-sim", "slab-sdm-hardware"],
+      "timeout_sec": 300,
+      "min_score": 7.0
+    }
+  ]
+}

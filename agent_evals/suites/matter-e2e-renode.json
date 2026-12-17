@@ -1,0 +1,79 @@
+{
+  "id": "matter-e2e-renode",
+  "description": "End-to-end Matter-over-Thread agentic workflow: generate lighting app via SLC, add matter_fixed_label via SLC modify, enable Fixed Label server cluster via zap-cli, build ELF, and commission/control in Renode via slab-matter-sim.",
+  "reuse_session": true,
+  "project-directory": [
+    {
+      "label": "generate-lighting-app",
+      "directory": "workspace",
+      "question": "Using the Silicon Labs SLC project generation skills, generate the Matter-over-Thread SoC Lighting FreeRTOS example project (`{{REPO_ROOT}}/slc/apps/lighting_app/thread/matter_thread_soc_lighting_app_freertos.slcp`) for board `brd4187c` into `{{WORK_DIR}}/app` as a new project (`-np` / standalone copy so it can be modified and regenerated inside `{{WORK_DIR}}/app`). Do not modify any tracked files under `{{REPO_ROOT}}/slc/`.",
+      "expected": []
+    },
+    {
+      "label": "configure-slc-component",
+      "directory": "workspace",
+      "question": "Using the `slab-project-modify` and `slab-project-regenerate` skills, add the `matter_fixed_label` component to the generated `.slcp` project inside `{{WORK_DIR}}/app` using `slc modify project` (do not hand-edit the `.slcp` YAML) and regenerate the project.",
+      "expected": []
+    },
+    {
+      "label": "configure-zap-cluster",
+      "directory": "workspace",
+      "question": "Using the `slab-zap` skill (`zap-cli`, never hand-editing `.zap` JSON), inspect the `.zap` file inside `{{WORK_DIR}}/app` (typically `config/common/lighting-thread-app.zap`), enable the `Fixed Label` server cluster (cluster code 0x0040 / 64) on the Root Node endpoint (endpoint 0), and regenerate the project under `{{WORK_DIR}}/app` so generated ZCL sources include Fixed Label.",
+      "expected": []
+    },
+    {
+      "label": "build-firmware",
+      "directory": "workspace",
+      "question": "Build the configured Matter-over-Thread lighting application inside `{{WORK_DIR}}/app` for `brd4187c` and verify that the application ELF (`.out`) is produced.",
+      "expected": []
+    },
+    {
+      "label": "commission-and-control-renode",
+      "directory": "workspace",
+      "question": "Using the `slab-matter-sim` skill from `{{REPO_ROOT}}/.agents/skills/slab-matter-sim/SKILL.md` (running from `{{REPO_ROOT}}`), validate `lighting_app` on `brd4187c` with `session.py check`, commission the freshly built `.out` ELF from `{{WORK_DIR}}/app` in the Renode simulator, discover and execute `chip-tool` commands to toggle the light (`onoff toggle` on endpoint 1) and read its `on-off` attribute (`onoff read on-off` on endpoint 1), and then close the Renode session cleanly with `session.py close`. Write a concise summary of each step, the built ELF path, the Renode session log path, and the chip-tool results to `{{WORK_DIR}}/run-summary.md`.",
+      "expected": [
+        {
+          "file": "run-summary.md",
+          "changes": "Summary documents all five completed stages (SLC project generation for brd4187c, adding matter_fixed_label via slc modify, enabling Fixed Label server cluster via zap-cli and regenerating, building the ELF artifact, and commissioning/controlling the device in Renode with chip-tool onoff toggle/read and clean session close)."
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "type": "file-exists",
+      "label": "run-summary-written",
+      "file": "workspace/run-summary.md"
+    },
+    {
+      "type": "execute-success",
+      "label": "slcp-has-matter-fixed-label",
+      "directory": "workspace",
+      "command": "python3 '{{REPO_ROOT}}/agent_evals/scripts/verify_e2e.py' check-slcp --app-dir '{{WORK_DIR}}/app' --component matter_fixed_label"
+    },
+    {
+      "type": "execute-success",
+      "label": "zap-has-fixed-label-and-regenerated",
+      "directory": "workspace",
+      "command": "python3 '{{REPO_ROOT}}/agent_evals/scripts/verify_e2e.py' check-zap --app-dir '{{WORK_DIR}}/app' --cluster-code 64 --cluster-name 'Fixed Label'"
+    },
+    {
+      "type": "execute-success",
+      "label": "firmware-elf-built",
+      "directory": "workspace",
+      "command": "python3 '{{REPO_ROOT}}/agent_evals/scripts/verify_e2e.py' check-elf --app-dir '{{WORK_DIR}}/app'"
+    },
+    {
+      "type": "execute-success",
+      "label": "renode-commissioned-controlled-and-closed",
+      "directory": "workspace",
+      "command": "python3 '{{REPO_ROOT}}/agent_evals/scripts/verify_e2e.py' check-renode-session --repo-root '{{REPO_ROOT}}' --baseline '{{SESSION_LOG_BASELINE}}'"
+    },
+    {
+      "type": "execute-success",
+      "label": "tracked-repo-files-unmodified",
+      "directory": "workspace",
+      "command": "git -C '{{REPO_ROOT}}' diff --exit-code -- slc/ renode_integration/"
+    }
+  ]
+}
