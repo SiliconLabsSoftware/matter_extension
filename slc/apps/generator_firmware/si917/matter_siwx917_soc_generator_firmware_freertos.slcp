@@ -21,7 +21,7 @@ component:
   - { id: iostream_rtt }
   - { id: segger_rtt }
   - { id: nvm3_lib }
-  - { id: sl_syscalls }
+  - { id: syscalls }
   # mbedTLS components
   - { id: mbedtls_config }
   - { id: mbedtls_source }
