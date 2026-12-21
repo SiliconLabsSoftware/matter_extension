@@ -41,11 +41,20 @@ python3 <skill_dir>/../slab-matter-hub/scripts/hub.py <subcommand> [args]
 
 If the user gives a vendor or product id, use it. Otherwise use the defaults. Never infer the OTA version from the .s37.
 
+## Base checks (before running any commands)
+
+Complete these checks before flashing, building images, or changing hub state. Stop and ask the user if anything is missing or unexpected.
+
+1. **Inputs complete:** Confirm all required inputs from the table above, plus whether to mass erase the DUT. Do not infer missing values.
+2. **Local files:** Verify the initial `.s37`, OTA `.s37`, and the required OTA tool (`third_party/matter_sdk/src/app/ota_image_tool.py` or `third_party/matter_sdk/scripts/tools/silabs/ota/ota_multi_image_tool.py`) exist. For Series 3, confirm the flash image is `*_full.s37` and the GBL input is the app-only `.s37`.
+3. **Local tools and hardware:** Verify `commander` is available and sees the DUT debug adapter, and that the UART serial port exists and is not busy. (If `commander` or serial access fails with `Cannot connect to J-Link` or `Resource busy`, rerun outside the agent sandbox.)
+4. **Hub and provider state:** Run `hub.py check` (if it fails, send stderr verbatim and stop) and `ota.py provider-status` to verify no stale `chip-ota-provider-app` or `chip-tool` process is running or holding port 5540. Ask the user before stopping a provider this skill did not start.
+
 ## Workflow
 
 Node ids: provider 1, DUT 2. Pass them explicitly. Do not rely on `/tmp/last-node-id`.
 
-1. **Check hub.** `hub.py check`. If it fails, send the setup text from stderr verbatim and stop.
+1. **Run base checks.** Complete the checks above before proceeding.
 2. **Flash DUT.** Ask the user if they want to mass erase the device first (and note that for Thread this also means recreating the Thread dataset on the Matter Hub).
    - If yes: run `ota.py flash --masserase --s37 <s37> [--serialno SN] [--device <part>]`, and for Thread also run `hub.py start-thread` before step 8.
    - If no: run `ota.py flash --s37 <s37> [--serialno SN] [--device <part>]`. Flashing without mass erase does not clear NVM3, so a previously commissioned DUT keeps its fabric and does not advertise BLE; factory reset the DUT (user action, button) before step 8 if its boot log shows `Fabric already commissioned`.
