@@ -8,10 +8,10 @@ package: matter
 
 sdk_extension:
   - id: matter
-    version: "2.9.2"
+    version: "2.9.3"
     vendor: silabs
   - id: wiseconnect3_sdk
-    version: "4.1.2"
+    version: "4.1.4"
     vendor: silabs
 
 component:
