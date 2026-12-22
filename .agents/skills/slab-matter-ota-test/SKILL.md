@@ -46,7 +46,7 @@ If the user gives a vendor or product id, use it. Otherwise use the defaults. Ne
 Complete these checks before flashing, building images, or changing hub state. Stop and ask the user if anything is missing or unexpected.
 
 1. **Inputs complete:** Confirm all required inputs from the table above, plus whether to mass erase the DUT. Do not infer missing values.
-2. **Local files:** Verify the initial `.s37`, OTA `.s37`, and the required OTA tool (`third_party/matter_sdk/src/app/ota_image_tool.py` or `third_party/matter_sdk/scripts/tools/silabs/ota/ota_multi_image_tool.py`) exist. For Series 3, confirm the flash image is `*_full.s37` and the GBL input is the app-only `.s37`.
+2. **Local files:** Verify the initial `.s37`, OTA `.s37`, and the required OTA tool (`third_party/matter_sdk/src/app/ota_image_tool.py` or `third_party/matter_sdk/scripts/tools/silabs/ota/ota_multi_image_tool.py`) exist. For all series, confirm the GBL input is the app-only `.s37` (not `*_full.s37`). Confirm the flash image matches the device: Series 3 usually needs `*_full.s37`.
 3. **Local tools and hardware:** Verify `commander` is available and sees the DUT debug adapter, and that the UART serial port exists and is not busy. (If `commander` or serial access fails with `Cannot connect to J-Link` or `Resource busy`, rerun outside the agent sandbox.)
 4. **Hub and provider state:** Run `hub.py check` (if it fails, send stderr verbatim and stop) and `ota.py provider-status` to verify no stale `chip-ota-provider-app` or `chip-tool` process is running or holding port 5540. Ask the user before stopping a provider this skill did not start.
 
