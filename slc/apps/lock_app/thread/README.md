@@ -82,9 +82,10 @@ This sample app works out of the box with no additional configuration required. 
    **Other:** The device can also be provisioned and controlled using the Python controller, Android, or iOS app.
 
 4. Control the lock:
+   <!-- renode-demo -->
    ```shell
-   chip-tool doorlock unlock-door 1 1
-   chip-tool doorlock lock-door 1 1
+   chip-tool doorlock unlock-door 101 1 --timedInteractionTimeoutMs 1000
+   chip-tool doorlock lock-door 101 1 --timedInteractionTimeoutMs 1000
    ```
 
 **Doorlock management (chip-tool)**

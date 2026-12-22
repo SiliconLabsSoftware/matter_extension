@@ -91,7 +91,17 @@ This sample app works out of the box with no additional configuration required. 
 
    **Other:** The device can also be provisioned and controlled using the Python controller, Android, or iOS app.
 
-4. Bind the switch to a light and control it: use BTN1 to send a Toggle command to the bound light, or use the Matter shell or chip-tool. See chip-tool README for binding and group commands.
+4. Bind the switch to a light and control it: use BTN1 to send a Toggle command to the bound light, or use the Matter shell or chip-tool. Node 102 is the light, node 101 is the switch, and 112233 is the chip-tool controller.
+
+   <!-- renode-demo -->
+   ```shell
+   chip-tool accesscontrol read acl 102 0
+   chip-tool accesscontrol write acl '[{"fabricIndex": 1, "privilege": 5, "authMode": 2, "subjects": [112233], "targets": null},{"fabricIndex": 1, "privilege": 3, "authMode": 2, "subjects": [101], "targets": null}]' 102 0
+   chip-tool binding write binding '[{"fabricIndex": 1, "node": 102, "endpoint": 1, "cluster": 6}]' 101 1
+   chip-tool onoff read on-off 102 1
+   switch onoff toggle
+   chip-tool onoff read on-off 102 1
+   ```
 
 **Matter shell**
 

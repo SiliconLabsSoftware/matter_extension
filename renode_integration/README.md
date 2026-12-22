@@ -42,7 +42,8 @@ Run the lighting demo from the repository root:
 ```
 
 The harness loads `linux-booted-thread.save`, commissions the device as node
-**101**, runs the lighting_app commands from [`demo_flows.yaml`](harness/demo_flows.yaml),
+**101**, runs the lighting_app commands from the `<!-- renode-demo -->` block in app README files, for example
+[`slc/apps/lighting_app/thread/README.md`](../slc/apps/lighting_app/thread/README.md),
 and exits. The log includes Matter hub and Matter SoC UART output
 (`[matter_hub]:[CLI]:` and `[matter_soc]:[CLI]:`).
 
@@ -271,8 +272,9 @@ finishes.
   logs through `test_lib` in the job console. Renode's own logger
   is written to `renode_integration/out/logs/`. Failed jobs keep that file,
   print a one-line pointer to the `renode-log-*` artifact, and upload the log
-  directory. Successful jobs delete the file. Define
-  per-app commands in [`demo_flows.yaml`](harness/demo_flows.yaml).
+  directory. Successful jobs delete the file. Commands come from the 
+  `<!-- renode-demo -->` fence in each app Thread README
+  ([`demo_readme.py`](harness/demo_readme.py)).
 - [Renode Sanity Tests](../.github/workflows/renode-sanity-tests.yaml) runs
   from the source and package-based **Build Dev apps** workflows after the
   lighting app builds. It mirrors the Jenkins sanity suite for `brd4187c`
