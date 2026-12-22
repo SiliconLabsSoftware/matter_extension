@@ -8,16 +8,16 @@
 # Output: OUTPUT_DIR/<stem>.confluence.html
 #
 # Example:
-#   confluence_inline_styles.sh board_compatibility_matrix.html .
+# confluence_inline_styles.sh board_compatibility_matrix.html .
 set -euo pipefail
 
 if [ "$#" -lt 2 ]; then
-    echo "Usage: $0 INPUT_HTML OUTPUT_DIR"
-    exit 1
+	echo "Usage: $0 INPUT_HTML OUTPUT_DIR"
+	exit 1
 fi
 
 in="$1"
-outdir="$2"
+outdir="$2"  
 
 mkdir -p "$outdir"
 
@@ -27,7 +27,8 @@ stem="${base%.*}"
 out="${outdir}/${stem}.confluence.html"
 
 perl -0777 -pe '
-s/<h2>Legend<\/h2>\s*<table>.*?<\/table>//s;
+s/<div class='\''sticky-left'\''>.*?<\/div>\s*//s;
+s/body \{ display: inline-block; margin: 0; \}/body { display: block; width: 100%; margin: 0; }/;
 s/<table>/<table style="border-collapse:collapse;border:1px solid #999;">/g;
 s/<td class='\''compatible'\''>/<td style="border:1px solid #999;padding:4px;width:50px;text-align:center;background-color:yellow;color:black;">/g;
 s/<td class='\''incompatible'\''>/<td style="border:1px solid #999;padding:4px;width:50px;text-align:center;background-color:lightgrey;color:black;">/g;
@@ -36,7 +37,6 @@ s/<td class='\''removed'\''>/<td style="border:1px solid #999;padding:4px;width:
 s/<td class='\''first-column'\''/<td style="border:1px solid #999;padding:4px;position:sticky;left:0;background-color:white;white-space:nowrap;"/g;
 s/<th class='\''first-column-head'\''>/<th style="border:1px solid #999;padding:4px;writing-mode:horizontal-tb;z-index:1;left:0;background-color:white;">/g;
 s/<th>/<th style="border:1px solid #999;padding:4px;writing-mode:sideways-lr;text-align:left;position:sticky;top:0;background-color:white;">/g;
-s/<div class='\''sticky-left'\''>/<div style="position:sticky;left:0;display:inline-block;">/g;
 ' "$in" > "$out"
 
 echo "Wrote $out"
