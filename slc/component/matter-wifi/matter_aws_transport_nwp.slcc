@@ -1,10 +1,13 @@
 id: matter_aws_transport_nwp
 package: matter
 description: >
-  SiWx917 NWP (WiseConnect) MQTT/TLS transport for Matter + AWS: DNS and TLS over
-  sl_si91x_socket instead of host LwIP altcp. Use with matter_aws on 917 NCP or
-  dual-stack builds where AWS traffic is offloaded on the NWP.
-label: Matter AWS NWP Transport (Si91x)
+  SiWx917 NWP MQTT/TLS transport for Matter + AWS using Paho dual-stack Network
+  APIs (NetworkInit / NetworkDisconnect). TCP/TLS run on the NWP via sl_si91x_socket
+  with AWS credential store + SO_CERT_INDEX; MQTT state machine stays on the host.
+  Use with matter_aws on 917 NCP or dual-stack builds. Requires
+  paho_mqtt_embedded; apps must select paho_mqtt_embedded_dual_stack by id
+  (NWP port), not a host-LwIP Paho component.
+label: Matter AWS NWP Transport (Si91x / Paho dual-stack)
 category: Matter-WiFi|Features
 quality: production
 metadata:
@@ -15,8 +18,20 @@ provides:
   - name: matter_aws_transport_nwp
   - name: matter_aws_transport
 
+requires:
+  - name: paho_mqtt_embedded
+
 conflicts:
   - name: matter_aws_transport_lwip
+
+define:
+  - name: MATTER_AWS_USE_PAHO_NWP
+    value: "1"
+
+include:
+  - path: third_party/matter_sdk/src/platform/silabs/mqtt/mqtt_transport_interface/include
+    file_list:
+      - path: MatterAwsNwpTransport.h
 
 source:
   - path: third_party/matter_sdk/src/platform/silabs/mqtt/mqtt_transport_interface/SiWx917/MqttTransportSi91xNwp.cpp

@@ -4,6 +4,7 @@ description: >
   Enables the Silicon Labs Matter + AWS feature for Matter devices using Wi-Fi, allowing a device to connect directly to proprietary cloud services such as AWS.
   This component integrates MQTT and TLS support with the Matter Wi-Fi platform to enable secure cloud connectivity alongside standard Matter functionality.
   Install exactly one transport: matter_aws_transport_lwip (SoC Wi-Fi) or matter_aws_transport_nwp (917 NCP / dual-stack NWP offload).
+  Requires paho_mqtt_embedded for the MQTT client stack (NWP apps select paho_mqtt_embedded_dual_stack by id).
 label: AWS for Matter WiFi
 category: Matter-WiFi|Features
 quality: production
@@ -16,6 +17,7 @@ provides:
 
 requires:
   - name: matter_aws_transport
+  - name: paho_mqtt_embedded
   # TLS 1.2 client
   - name: mbedtls_ssl_client
   - name: mbedtls_ssl_proto_tls12
@@ -64,9 +66,11 @@ include:
     file_list:
       - path: mqtt.h
       - path: mqtt_opts.h
+    unless: [matter_aws_transport_nwp]
   - path: third_party/matter_sdk/src/platform/silabs/mqtt/mqtt_transport_interface/include
     file_list:
       - path: MQTT_transport.h
+    unless: [matter_aws_transport_nwp]
 
 template_contribution:
   - name: mbedtls_ssl_content_len_in_requirement
@@ -79,6 +83,7 @@ source:
   - path: third_party/matter_sdk/examples/platform/silabs/matter_aws/matter_aws_interface/src/MatterAwsControl.cpp
   - path: third_party/matter_sdk/examples/platform/silabs/matter_aws/matter_aws_interface/src/MatterAwsNvmCert.cpp
   - path: third_party/matter_sdk/src/platform/silabs/mqtt/stack/mqtt.c
+    unless: [matter_aws_transport_nwp]
 
 toolchain_settings:
 - option: gcc_compiler_option

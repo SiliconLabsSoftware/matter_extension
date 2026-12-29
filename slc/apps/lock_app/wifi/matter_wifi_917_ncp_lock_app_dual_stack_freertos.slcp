@@ -29,6 +29,9 @@ component:
   - id: matter_wifi
   - id: siwx917_ncp
   - id: matter_dual_stack
+  - id: matter_aws
+  - id: matter_aws_transport_nwp
+  - id: paho_mqtt_embedded_dual_stack
   - id: matter_lock
   - id: app_common
   - id: matter_provision_default
