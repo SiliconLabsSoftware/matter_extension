@@ -238,9 +238,17 @@ def capture(port: str, baud: int, seconds: float) -> str:
             if not ready:
                 continue
             try:
-                chunks.append(os.read(fd, 4096))
+                chunk = os.read(fd, 4096)
             except BlockingIOError:
                 continue
+            except OSError as err:
+                print(f"serial port read failed, stopping capture: {err}", file=sys.stderr)
+                break
+            if not chunk:
+                # A readable fd with no data means the port hung up.
+                print("serial port disconnected, stopping capture", file=sys.stderr)
+                break
+            chunks.append(chunk)
         return b"".join(chunks).decode("utf-8", errors="replace")
     finally:
         os.close(fd)
