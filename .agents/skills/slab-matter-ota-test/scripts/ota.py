@@ -5,13 +5,14 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import select
 import shlex
 import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SKILL_DIR.parent / "slab-matter-hub" / "scripts"))
@@ -28,11 +29,10 @@ UART_BAUD = 115200
 DEFAULT_VENDOR_ID = "0xFFF1"
 DEFAULT_PRODUCT_ID = "0x8005"
 
-PASS_MARKERS = (
-    "OTA image downloaded successfully",
-    "HandleApply: Finished and Soft Reset initiated",
-)
-# Reported as notes only. The post-reboot version check is tracked outside this skill.
+DOWNLOAD_MARKER = "OTA image downloaded successfully"
+# Logged at every boot. Zephyr apps print "<string>, <number>".
+BOOT_VERSION_RE = re.compile(r"Current Software Version: (?:[^\r\n]*, )?(\d+)")
+# Reported as notes only.
 NOTE_MARKERS = (
     "Failed to confirm image",
     "is different than the expected sw version",
@@ -189,29 +189,35 @@ def cmd_provider_stop(args: argparse.Namespace) -> int:
     return hub.print_proc(proc)
 
 
-def evaluate(text: str) -> Tuple[bool, List[str], List[str]]:
-    missing = [m for m in PASS_MARKERS if m not in text]
-    notes = [m for m in NOTE_MARKERS if m in text]
-    return not missing, missing, notes
+def report(text: str, expected_version: Optional[int] = None) -> int:
+    """Pass when the DUT boots after the download completes, on any platform."""
+    text = text.replace("\0", "")
+    for note in NOTE_MARKERS:
+        if note in text:
+            print(f"NOTE: found '{note}'")
 
+    _, downloaded, after = text.rpartition(DOWNLOAD_MARKER)
+    if not downloaded:
+        print(f"MISSING: '{DOWNLOAD_MARKER}'\nFAIL")
+        return 1
+    boot = BOOT_VERSION_RE.search(after)
+    if not boot:
+        print("MISSING: 'Current Software Version' boot line after the download\nFAIL")
+        return 1
 
-def report(text: str) -> int:
-    passed, missing, notes = evaluate(text)
-    for note in notes:
-        print(f"NOTE: found '{note}' (version check, tracked separately)")
-    if passed:
-        print("PASS: transfer and apply markers found")
-        return 0
-    for marker in missing:
-        print(f"MISSING: '{marker}'")
-    print("FAIL")
-    return 1
+    version = int(boot.group(1))
+    print(f"booted software version after OTA: {version}")
+    if expected_version is not None and version != expected_version:
+        print(f"MISMATCH: expected software version {expected_version}\nFAIL")
+        return 1
+    print("PASS: image downloaded and DUT rebooted")
+    return 0
 
 
 def cmd_verify_log(args: argparse.Namespace) -> int:
     if (code := need_file(args.file)) is not None:
         return code
-    return report(Path(args.file).read_text(encoding="utf-8", errors="replace"))
+    return report(Path(args.file).read_text(encoding="utf-8", errors="replace"), args.expected_version)
 
 
 def capture(port: str, baud: int, seconds: float) -> str:
@@ -248,7 +254,7 @@ def cmd_uart_capture(args: argparse.Namespace) -> int:
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(text, encoding="utf-8")
     print(f"captured {len(text)} chars to {args.out}")
-    return report(text)
+    return report(text, args.expected_version)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -257,6 +263,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     def commander_arg(p: argparse.ArgumentParser) -> None:
         p.add_argument("--commander", default="commander", help="Commander CLI path")
+
+    def expected_version_arg(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--expected-version", type=int, default=None, help="Fail unless the DUT boots this version")
 
     p = sub.add_parser("gbl", help="Create GBL from .s37 (commander gbl or gbl4)")
     p.add_argument("--series", type=int, choices=[2, 3], required=True)
@@ -313,10 +322,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--baud", type=int, default=UART_BAUD)
     p.add_argument("--seconds", type=float, default=420)
     p.add_argument("--out", required=True)
+    expected_version_arg(p)
     p.set_defaults(func=cmd_uart_capture)
 
     p = sub.add_parser("verify-log", help="Check markers in a saved DUT log")
     p.add_argument("--file", required=True)
+    expected_version_arg(p)
     p.set_defaults(func=cmd_verify_log)
 
     return parser

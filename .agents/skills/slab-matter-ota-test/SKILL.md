@@ -67,7 +67,7 @@ Node ids: provider 1, DUT 2. Pass them explicitly. Do not rely on `/tmp/last-nod
 6. **Start provider (T1).** `ota.py provider-start --ota <remote path>`. It runs in the background and writes the PID to `/tmp/ota-provider.pid` and the log to `/tmp/ota-provider.log` on the hub.
 7. **Commission provider (T2).** `hub.py chip-tool pairing onnetwork 1 20202021`
 8. **Commission DUT.** Thread: `hub.py commission-thread --node-id 2`. Wi-Fi: `hub.py commission-wifi --node-id 2 --ssid <SSID> --password <PASS>`.
-9. **Start UART capture in the background, before step 10.** Run `ota.py uart-capture --port <port> --seconds <N> --out <log>` as a background shell job so it sees the download and reboot.
+9. **Start UART capture in the background, before step 10.** Run `ota.py uart-capture --port <port> --seconds <N> --out <log> [--expected-version <n>]` as a background shell job so it sees the download and reboot.
 10. **Write ACL on provider.** Run `hub.py chip-tool accesscontrol write acl -h` first, then:
     `hub.py chip-tool accesscontrol write acl '[{"fabricIndex": 1, "privilege": 5, "authMode": 2, "subjects": [112233], "targets": null}, {"fabricIndex": 1, "privilege": 3, "authMode": 2, "subjects": null, "targets": null}]' 1 0`
     Subject 112233 is chip-tool's default controller node id (`--commissioner-nodeid`). Verified with `-h` on the hub.
@@ -79,12 +79,14 @@ Node ids: provider 1, DUT 2. Pass them explicitly. Do not rely on `/tmp/last-nod
 
 ## Pass criteria
 
-The UART log must contain both lines (checked by `ota.py uart-capture` and `ota.py verify-log`):
+Checked by `ota.py uart-capture` and `ota.py verify-log`, in this order in the UART log:
 
 1. `OTA image downloaded successfully`
-2. `HandleApply: Finished and Soft Reset initiated`
+2. A `Current Software Version: <n>` boot line after it, which shows the DUT rebooted.
 
-The version check after reboot is out of scope for this skill. If the log contains `Failed to confirm image` or `is different than the expected sw version`, the skill prints a NOTE and still passes the transfer and apply check. Report the note to the user.
+These lines are common to the Silicon Labs platforms. Do not use `HandleApply` lines: their text differs per OTA processor and can be lost in the reset.
+
+Version check: pass `--expected-version <n>` when the OTA `.s37` is a second image built with version `<n>`. A different booted version then fails. Omit it when the same image is reused, because the booted version does not change; the result then proves download and reboot only, not that the new image was installed. Always report the booted version and any NOTE lines to the user.
 
 Lines that do not decide pass or fail:
 - `FetchNextData failed` appears after a successful download.
@@ -93,7 +95,7 @@ Lines that do not decide pass or fail:
 ## Re-check a saved log
 
 ```bash
-python3 <skill_dir>/scripts/ota.py verify-log --file <log>
+python3 <skill_dir>/scripts/ota.py verify-log --file <log> [--expected-version <n>]
 ```
 
 Exit code 0 means PASS. Exit code 1 means FAIL, with the missing markers listed.
@@ -128,4 +130,3 @@ The user may give `mattertool` commands. Map them as follows. Do not run `matter
 - `uart-capture` output may contain NUL bytes. Use `grep -a` on saved logs.
 - Remote paths are fixed in `ota.py`: `/home/ubuntu/ota` for uploads, `/home/ubuntu/connectedhomeip/out/ota-provider/chip-ota-provider-app` for the provider. Change them in `ota.py` if the hub image differs.
 - Provider runs with `-f <ota> --KVS /tmp/ota-provider.kvs`. Add flags only if the hub needs them.
-- The reference log `Matter-8013/3_dut_logs_success.log` passes the transfer and apply check and shows the version NOTE.
