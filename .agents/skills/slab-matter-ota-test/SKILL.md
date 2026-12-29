@@ -73,20 +73,26 @@ Node ids: provider 1, DUT 2. Pass them explicitly. Do not rely on `/tmp/last-nod
     Subject 112233 is chip-tool's default controller node id (`--commissioner-nodeid`). Verified with `-h` on the hub.
 11. **Announce.** Argument order verified with `-h` on the hub (`ProviderNodeID VendorID AnnouncementReason Endpoint destination-id endpoint-id`). Run:
     `hub.py chip-tool otasoftwareupdaterequestor announce-otaprovider 1 0 0 0 2 0`
-12. **Wait for capture to finish.** Check the result with `verify-log` or the captured output.
-13. **Review provider log.** `ota.py provider-log --lines 200`
-14. **Stop provider.** `ota.py provider-stop`. This stops only the PID this skill started.
+12. **Wait for capture to finish.** Check the captured UART log (`verify-log` or the capture output) as supporting evidence.
+13. **Verify post-OTA version over Matter.** Run `hub.py chip-tool basicinformation read software-version 2 0` to confirm the DUT is back on the fabric and report its running `SoftwareVersion`.
+14. **Review provider log.** `ota.py provider-log --lines 200` and check for `NotifyUpdateApplied` with the expected version.
+15. **Stop provider.** `ota.py provider-stop`. This stops only the PID this skill started.
 
 ## Pass criteria
 
-Checked by `ota.py uart-capture` and `ota.py verify-log`, in this order in the UART log:
+Primary verification (protocol-level, immune to UART drops):
+
+1. **Provider log:** shows `NotifyUpdateApplied` after the DUT reboots (with the expected version when a second image is used).
+2. **DUT Matter read:** `hub.py chip-tool basicinformation read software-version 2 0` succeeds after reboot and returns the expected `SoftwareVersion` (when a second image is used).
+
+Supporting evidence (UART log, checked by `ota.py uart-capture` and `ota.py verify-log`, in this order):
 
 1. `OTA image downloaded successfully`
 2. A `Current Software Version: <n>` boot line after it, which shows the DUT rebooted.
 
-These lines are common to the Silicon Labs platforms. Do not use `HandleApply` lines: their text differs per OTA processor and can be lost in the reset.
+These lines are common to the Silicon Labs platforms. Do not use `HandleApply` lines: their text differs per OTA processor and can be lost in the reset. Serial/VCOM boot bursts can also drop bytes and truncate `Current Software Version: <n>`; if that happens, rely on the Matter `software-version` read and provider `NotifyUpdateApplied` to decide pass/fail.
 
-Version check: pass `--expected-version <n>` when the OTA `.s37` is a second image built with version `<n>`. A different booted version then fails. Omit it when the same image is reused, because the booted version does not change; the result then proves download and reboot only, not that the new image was installed. Always report the booted version and any NOTE lines to the user.
+Version check: pass `--expected-version <n>` to `uart-capture` / `verify-log` when the OTA `.s37` is a second image built with version `<n>`. Omit it when the same image is reused, because the booted version does not change; the result then proves download and reboot only, not that the new image was installed. Always report the `software-version` read, the booted UART version (if captured), and any NOTE lines to the user.
 
 Lines that do not decide pass or fail:
 - `FetchNextData failed` appears after a successful download.
