@@ -29,9 +29,9 @@ python3 <skill_dir>/../slab-matter-hub/scripts/hub.py <subcommand> [args]
 | Input | Required | Default |
 |-------|----------|---------|
 | Initial (flash) `.s37` path | yes | none |
-| OTA `.s37` path (same image or second image?) | yes. Ask whether to reuse the initial image or use a separate second `.s37` created for OTA | none |
+| OTA `.s37` path (second build with higher software version) | yes | none |
 | DUT series | yes (2 or 3). Ask if unclear | none |
-| OTA version number (`-vn`) | yes. Must be higher than the running version (see step 9) | none. Ask |
+| OTA version number (`-vn`) | yes. Must be higher than the initial firmware version (see step 9) and match the OTA firmware's compiled version | none. Ask |
 | OTA version string (`-vs`) | yes | none. Ask |
 | Single or multi-image .ota | yes. Ask if not given | none |
 | Vendor id | no | `0xFFF1` |
@@ -54,11 +54,11 @@ Complete these checks before flashing, building images, or changing hub state. S
 Node ids: provider 1, DUT 2. Pass them explicitly. Do not rely on `/tmp/last-node-id`.
 
 1. **Run base checks.** Complete the checks above before proceeding.
-2. **Flash DUT.** Ask the user if they want to mass erase the device first (and note that for Thread this also means recreating the Thread dataset on the Matter Hub).
-   - If yes: run `ota.py flash --masserase --s37 <s37> [--serialno SN] [--device <part>]`, and for Thread also run `hub.py start-thread` before step 8.
+2. **Flash DUT.** Ask the user if they want to mass erase the device first.
+   - If yes: run `ota.py flash --masserase --s37 <s37> [--serialno SN] [--device <part>]`. For Thread, reuse the hub's existing active Thread dataset by default (`hub.py commission-thread` provisions it onto the DUT); only run `hub.py start-thread` if no Thread network is active or the user explicitly asks to create a new one.
    - If no: run `ota.py flash --s37 <s37> [--serialno SN] [--device <part>]`. Flashing without mass erase does not clear NVM3, so a previously commissioned DUT keeps its fabric and does not advertise BLE. Factory reset the DUT (user action, button) before step 8 if it was commissioned before.
    - Series 3 usually needs the `*_full.s37` image and `--device SixG301`; the app-only .s37 fails on the QSPI region.
-3. **Create GBL.** Ask if the OTA image should use the same `.s37` as the initial flash or a separate second `.s37` (if not already answered). Use the app `.s37` (not `*_full.s37`).
+3. **Create GBL.** Use the OTA app-only `.s37` (not `*_full.s37`), built with a higher software version than the initial image.
    - Series 2: `ota.py gbl --series 2 --s37 <ota_s37> --out ota/gbl/<name>.gbl`
    - Series 3: `ota.py gbl --series 3 --s37 <ota_s37> --out ota/gbl/<name>.gbl`
 4. **Create OTA.** `ota.py ota --gbl <gbl> --out ota/ota/<name>.ota --ota-version <n> --ota-version-str "<s>" [--vendor-id ...] [--product-id ...] [--multi]`
@@ -81,12 +81,7 @@ Node ids: provider 1, DUT 2. Pass them explicitly. Do not rely on `/tmp/last-nod
 Both checks must pass:
 
 1. **Provider log:** shows `NotifyUpdateApplied` after the announce (step 12).
-2. **DUT version over Matter:** `<final_version>` is read successfully after the update.
-
-Then compare versions:
-
-- **Second image (new version):** PASS when `<final_version>` equals the OTA `-vn` and is higher than `<initial_version>`.
-- **Same image reused:** `<final_version>` equals `<initial_version>`, because the version does not change. This PASS proves only that the provider was notified of the apply. It does not prove a new image was installed. Report it as "apply notified, version unchanged".
+2. **DUT version over Matter:** `<final_version>` is read successfully after the update, equals the OTA `-vn`, and is higher than `<initial_version>`.
 
 Always report `<initial_version>`, `<final_version>`, the `NotifyUpdateApplied` line, and any `[error]` lines from the provider log to the user.
 

@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
-"""Matter OTA test helper: build images, run the OTA provider on the Matter Hub, check DUT UART logs."""
+"""Matter OTA test helper: flash DUT, build images, and run the OTA provider on the Matter Hub."""
 
 from __future__ import annotations
 
 import argparse
-import os
-import re
-import select
 import shlex
 import subprocess
 import sys
-import time
 from pathlib import Path
 from typing import List, Optional
 
@@ -25,18 +21,8 @@ OTA_PROVIDER_BIN = "/home/ubuntu/connectedhomeip/out/ota-provider/chip-ota-provi
 PROVIDER_PID = "/tmp/ota-provider.pid"
 PROVIDER_LOG = "/tmp/ota-provider.log"
 PROVIDER_KVS = "/tmp/ota-provider.kvs"
-UART_BAUD = 115200
 DEFAULT_VENDOR_ID = "0xFFF1"
 DEFAULT_PRODUCT_ID = "0x8005"
-
-DOWNLOAD_MARKER = "OTA image downloaded successfully"
-# Logged at every boot. Zephyr apps print "<string>, <number>".
-BOOT_VERSION_RE = re.compile(r"Current Software Version: (?:[^\r\n]*, )?(\d+)")
-# Reported as notes only.
-NOTE_MARKERS = (
-    "Failed to confirm image",
-    "is different than the expected sw version",
-)
 
 
 def q(value: str) -> str:
@@ -190,91 +176,12 @@ def cmd_provider_stop(args: argparse.Namespace) -> int:
     return hub.print_proc(proc)
 
 
-def report(text: str, expected_version: Optional[int] = None) -> int:
-    """Pass when the DUT boots after the download completes, on any platform."""
-    text = text.replace("\0", "")
-    for note in NOTE_MARKERS:
-        if note in text:
-            print(f"NOTE: found '{note}'")
-
-    _, downloaded, after = text.rpartition(DOWNLOAD_MARKER)
-    if not downloaded:
-        print(f"MISSING: '{DOWNLOAD_MARKER}'\nFAIL")
-        return 1
-    boot = BOOT_VERSION_RE.search(after)
-    if not boot:
-        print("MISSING: 'Current Software Version' boot line after the download\nFAIL")
-        return 1
-
-    version = int(boot.group(1))
-    print(f"booted software version after OTA: {version}")
-    if expected_version is not None and version != expected_version:
-        print(f"MISMATCH: expected software version {expected_version}\nFAIL")
-        return 1
-    print("PASS: image downloaded and DUT rebooted")
-    return 0
-
-
-def cmd_verify_log(args: argparse.Namespace) -> int:
-    if (code := need_file(args.file)) is not None:
-        return code
-    return report(Path(args.file).read_text(encoding="utf-8", errors="replace"), args.expected_version)
-
-
-def capture(port: str, baud: int, seconds: float) -> str:
-    import termios
-    import tty
-
-    fd = os.open(port, os.O_RDONLY | os.O_NOCTTY | os.O_NONBLOCK)
-    try:
-        tty.setraw(fd)
-        attrs = termios.tcgetattr(fd)
-        speed = getattr(termios, f"B{baud}")
-        attrs[4] = attrs[5] = speed
-        termios.tcsetattr(fd, termios.TCSANOW, attrs)
-        chunks: List[bytes] = []
-        deadline = time.monotonic() + seconds
-        while (left := deadline - time.monotonic()) > 0:
-            ready, _, _ = select.select([fd], [], [], min(left, 0.5))
-            if not ready:
-                continue
-            try:
-                chunk = os.read(fd, 4096)
-            except BlockingIOError:
-                continue
-            except OSError as err:
-                print(f"serial port read failed, stopping capture: {err}", file=sys.stderr)
-                break
-            if not chunk:
-                # A readable fd with no data means the port hung up.
-                print("serial port disconnected, stopping capture", file=sys.stderr)
-                break
-            chunks.append(chunk)
-        return b"".join(chunks).decode("utf-8", errors="replace")
-    finally:
-        os.close(fd)
-
-
-def cmd_uart_capture(args: argparse.Namespace) -> int:
-    if os.name == "nt":
-        print("uart-capture needs a POSIX serial device (Linux or macOS).", file=sys.stderr)
-        return 1
-    text = capture(args.port, args.baud, args.seconds)
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text(text, encoding="utf-8")
-    print(f"captured {len(text)} chars to {args.out}")
-    return report(text, args.expected_version)
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Matter OTA test helper")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def commander_arg(p: argparse.ArgumentParser) -> None:
         p.add_argument("--commander", default="commander", help="Commander CLI path")
-
-    def expected_version_arg(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--expected-version", type=int, default=None, help="Fail unless the DUT boots this version")
 
     p = sub.add_parser("gbl", help="Create GBL from .s37 (commander gbl or gbl4)")
     p.add_argument("--series", type=int, choices=[2, 3], required=True)
@@ -325,19 +232,6 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("provider-stop", help="Stop the OTA provider (pid file, or --pid)")
     p.add_argument("--pid", type=int, default=None, help="Stop this PID if it is chip-ota-provider-app")
     p.set_defaults(func=cmd_provider_stop)
-
-    p = sub.add_parser("uart-capture", help="Capture DUT UART for a fixed time, then check markers")
-    p.add_argument("--port", required=True)
-    p.add_argument("--baud", type=int, default=UART_BAUD)
-    p.add_argument("--seconds", type=float, default=420)
-    p.add_argument("--out", required=True)
-    expected_version_arg(p)
-    p.set_defaults(func=cmd_uart_capture)
-
-    p = sub.add_parser("verify-log", help="Check markers in a saved DUT log")
-    p.add_argument("--file", required=True)
-    expected_version_arg(p)
-    p.set_defaults(func=cmd_verify_log)
 
     return parser
 
