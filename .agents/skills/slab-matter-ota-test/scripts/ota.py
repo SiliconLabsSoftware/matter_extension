@@ -122,8 +122,9 @@ def cmd_upload(args: argparse.Namespace) -> int:
     if proc.returncode != 0:
         return hub.print_proc(proc)
     remote = f"{REMOTE_OTA_DIR}/{Path(args.file).name}"
+    scp_host = f"[{host}]" if ":" in host and not host.startswith("[") else host
     rc = subprocess.run(
-        ["scp", *hub.SSH_OPTS, args.file, f"{hub.HUB_USER}@{host}:{remote}"]
+        ["scp", *hub.SSH_OPTS, args.file, f"{hub.HUB_USER}@{scp_host}:{remote}"]
     ).returncode
     if rc == 0:
         print(remote)
