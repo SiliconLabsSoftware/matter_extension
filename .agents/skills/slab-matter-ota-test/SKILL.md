@@ -1,0 +1,119 @@
+---
+name: slab-matter-ota-test
+description: >-
+  Run the Silicon Labs Matter OTA test end to end: flash a .s37 to the DUT, build GBL and OTA
+  images, copy the .ota to the Matter Hub, run the OTA provider in the background, commission
+  provider and DUT, write ACL, announce the provider, and verify the update with Matter reads and
+  the provider log. Reuses slab-matter-hub for SSH and chip-tool. Use when the user asks to test
+  OTA, run an OTA update, or validate a .s37 OTA flow on a Silicon Labs Matter device.
+---
+
+# Matter OTA test (Silicon Labs)
+
+Build on [slab-matter-hub](../slab-matter-hub/SKILL.md). Read it first. Its rules apply here:
+no LAN scans, `hub.py check` before any hub command, transport rule, chip-tool `-h` discovery.
+
+## Executor
+
+Run from the matter_extension root. `<skill_dir>` is this folder.
+
+```bash
+python3 <skill_dir>/scripts/ota.py <subcommand> [args]
+python3 <skill_dir>/../slab-matter-hub/scripts/hub.py <subcommand> [args]
+```
+
+`ota.py` imports `hub.py` from `slab-matter-hub`. Both must be in the same skills directory.
+
+## Inputs
+
+| Input | Required | Default |
+|-------|----------|---------|
+| Initial (flash) `.s37` path | yes | none |
+| OTA `.s37` path (second build with higher software version) | yes | none |
+| DUT series | yes (2 or 3). Ask if unclear | none |
+| OTA version number (`-vn`) | yes. Must be higher than the initial firmware version (see step 9) and match the OTA firmware's compiled version | none. Ask |
+| OTA version string (`-vs`) | yes | none. Ask |
+| Single or multi-image .ota | yes. Ask if not given | none |
+| Vendor id | no | `0xFFF1` |
+| Product id | no | `0x8005` |
+| Transport (Thread or Wi-Fi) | yes for DUT commissioning | see slab-matter-hub |
+
+If the user gives a vendor or product id, use it. Otherwise use the defaults. Never infer the OTA version from the .s37.
+
+## Base checks (before running any commands)
+
+Complete these checks before flashing, building images, or changing hub state. Stop and ask the user if anything is missing or unexpected.
+
+1. **Inputs complete:** Confirm all required inputs from the table above, plus whether to mass erase the DUT. Do not infer missing values.
+2. **Local files:** Verify the initial `.s37`, OTA `.s37`, and the required OTA tool (`third_party/matter_sdk/src/app/ota_image_tool.py` or `third_party/matter_sdk/scripts/tools/silabs/ota/ota_multi_image_tool.py`) exist. For all series, confirm the GBL input is the app-only `.s37` (not `*_full.s37`). Confirm the flash image matches the device: Series 3 usually needs `*_full.s37`.
+3. **Local tools and hardware:** Verify `commander` is available and sees the DUT debug adapter. (If `commander` fails with `Cannot connect to J-Link` or `Resource busy`, rerun outside the agent sandbox.)
+4. **Hub and provider state:** Run `hub.py check` (if it fails, send stderr verbatim and stop) and `ota.py provider-status` to verify no stale `chip-ota-provider-app` or `chip-tool` process is running or holding port 5540. Ask the user before stopping a provider this skill did not start.
+
+## Workflow
+
+Node ids: provider 1, DUT 2. Pass them explicitly. Do not rely on `/tmp/last-node-id`.
+
+1. **Run base checks.** Complete the checks above before proceeding.
+2. **Flash DUT.** Ask the user if they want to mass erase the device first.
+   - If yes: run `ota.py flash --masserase --s37 <s37> [--serialno SN] [--device <part>]`. For Thread, reuse the hub's existing active Thread dataset by default (`hub.py commission-thread` provisions it onto the DUT); only run `hub.py start-thread` if no Thread network is active or the user explicitly asks to create a new one.
+   - If no: run `ota.py flash --s37 <s37> [--serialno SN] [--device <part>]`. Flashing without mass erase does not clear NVM3, so a previously commissioned DUT keeps its fabric and does not advertise BLE. Factory reset the DUT (user action, button) before step 8 if it was commissioned before.
+   - Series 3 usually needs the `*_full.s37` image and `--device SixG301`; the app-only .s37 fails on the QSPI region.
+3. **Create GBL.** Use the OTA app-only `.s37` (not `*_full.s37`), built with a higher software version than the initial image.
+   - Series 2: `ota.py gbl --series 2 --s37 <ota_s37> --out ota/gbl/<name>.gbl`
+   - Series 3: `ota.py gbl --series 3 --s37 <ota_s37> --out ota/gbl/<name>.gbl`
+4. **Create OTA.** `ota.py ota --gbl <gbl> --out ota/ota/<name>.ota --ota-version <n> --ota-version-str "<s>" [--vendor-id ...] [--product-id ...] [--multi]`
+5. **Upload.** `ota.py upload --file ota/ota/<name>.ota`. It prints the remote path, for example `/home/ubuntu/ota/<name>.ota`.
+6. **Start provider (T1).** `ota.py provider-start --ota <remote path>`. It runs in the background and writes the PID to `/tmp/ota-provider.pid` and the log to `/tmp/ota-provider.log` on the hub.
+7. **Commission provider (T2).** `hub.py chip-tool pairing onnetwork 1 20202021`
+8. **Commission DUT.** Thread: `hub.py commission-thread --node-id 2`. Wi-Fi: `hub.py commission-wifi --node-id 2 --ssid <SSID> --password <PASS>`.
+9. **Read the initial version.** Run `hub.py chip-tool basicinformation read software-version 2 0` (check `-h` first, as for other chip-tool commands). Record the result as `<initial_version>`. Stop if the read fails, because the DUT is not reachable over Matter. The OTA `-vn` must be higher than `<initial_version>`.
+10. **Write ACL on provider.** Run `hub.py chip-tool accesscontrol write acl -h` first, then:
+    `hub.py chip-tool accesscontrol write acl '[{"fabricIndex": 1, "privilege": 5, "authMode": 2, "subjects": [112233], "targets": null}, {"fabricIndex": 1, "privilege": 3, "authMode": 2, "subjects": null, "targets": null}]' 1 0`
+    Subject 112233 is chip-tool's default controller node id (`--commissioner-nodeid`). Verified with `-h` on the hub.
+11. **Announce.** Argument order verified with `-h` on the hub (`ProviderNodeID VendorID AnnouncementReason Endpoint destination-id endpoint-id`). Run:
+    `hub.py chip-tool otasoftwareupdaterequestor announce-otaprovider 1 0 0 0 2 0`
+12. **Wait for the update.** Poll `ota.py provider-log --lines 200` until it shows `NotifyUpdateApplied`. Use a timeout of 15 minutes by default, and ask the user to change it if the image is larger. If the timeout passes without `NotifyUpdateApplied`, the result is FAIL. Report the last provider log lines.
+13. **Read the final version.** Run `hub.py chip-tool basicinformation read software-version 2 0`. Record the result as `<final_version>`. If the read fails, report that the DUT is not reachable after the update.
+14. **Stop provider.** `ota.py provider-stop`. This stops only the PID this skill started.
+
+## Pass criteria
+
+Both checks must pass:
+
+1. **Provider log:** shows `NotifyUpdateApplied` after the announce (step 12).
+2. **DUT version over Matter:** `<final_version>` is read successfully after the update, equals the OTA `-vn`, and is higher than `<initial_version>`.
+
+Always report `<initial_version>`, `<final_version>`, the `NotifyUpdateApplied` line, and any `[error]` lines from the provider log to the user.
+
+Lines that do not decide pass or fail:
+- `FetchNextData failed` appears during a successful transfer.
+- `[error]` level appears on normal lines.
+
+## Consent and safety
+
+- Do not run `start-thread` or factory reset without explicit user consent (see slab-matter-hub).
+- Do not scan the LAN to find the Pi.
+- `provider-stop` acts only on the PID in `/tmp/ota-provider.pid`, and only if its command line contains `chip-ota-provider-app`.
+- Never write into `third_party/` or autogen directories.
+
+## Mapping from mattertool shorthand
+
+The user may give `mattertool` commands. Map them as follows. Do not run `mattertool` over SSH (slab-matter-hub keeps it out of SSH sessions).
+
+| Shorthand | Skill command |
+|-----------|---------------|
+| `mattertool pairing onnetwork 1 20202021` | `hub.py chip-tool pairing onnetwork 1 20202021` |
+| `mattertool bleThread -n 2` | `hub.py commission-thread --node-id 2` |
+| `mattertool accesscontrol write acl '<json>' 1 0` | `hub.py chip-tool accesscontrol write acl '<json>' 1 0` |
+| `mattertool otasoftwareupdaterequestor announce-otaprovider 1 0 0 0 2 0` | `hub.py chip-tool otasoftwareupdaterequestor announce-otaprovider 1 0 0 0 2 0` |
+
+## Known constraints
+
+- The OTA format must match the firmware. A build with the multi-OTA processor (`m-ota` in the solution name, `OTAMultiImageProcessorImpl` in the build) needs `ota --multi`. A single-image `.ota` makes the DUT abort after the first block (BDX `StatusReport 0x5F` in the provider log). Use `provider-start --keep-state` when only the `.ota` changes.
+- The transfer of an 813-block image takes several minutes, and the first QueryImage can take about 60 s to retry after a CASE timeout. The wait timeout in step 12 must allow for this.
+- The provider log is the transfer check: the provider serves `ceil(size/1024)` BlockQuery responses, then logs `Stop polling for messages`.
+- `provider-start` removes and uses its own KVS file (`/tmp/ota-provider.kvs`). The default `/tmp/chip_kvs` is shared with other chip apps on the hub and can hold an old fabric, which makes the provider skip commissionable advertising and `pairing onnetwork` time out.
+- A provider already holding port 5540 makes `provider-start` fail. Use `ota.py provider-status` to find it, and `ota.py provider-stop --pid <pid>` (only stops a `chip-ota-provider-app` process). Ask the user before stopping a provider the skill did not start.
+- `commander` needs USB access. If it reports `Cannot connect to J-Link` or `Resource busy`, rerun outside the agent sandbox.
+- Remote paths are fixed in `ota.py`: `/home/ubuntu/ota` for uploads, `/home/ubuntu/connectedhomeip/out/ota-provider/chip-ota-provider-app` for the provider. Change them in `ota.py` if the hub image differs.
+- Provider runs with `-f <ota> --KVS /tmp/ota-provider.kvs`. Add flags only if the hub needs them.
